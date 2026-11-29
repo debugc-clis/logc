@@ -715,7 +715,7 @@ COUNT  FIRST     LAST      SOURCE                 ALERT
 
           <article class="card example-card">
             <div class="example-label"><span class="badge">08</span><span><span class="example-syntax">logc docker [OPTIONS] NAME</span></span></div>
-            <p class="example-when">Use Docker's native log options before or after the container name. With <span class="mono">--json</span>, the source and module keep the container's name, not an option value.</p>
+            <p class="example-when">Use Docker's native log options before or after the container name. With <span class="mono">--json</span>, the source and module keep the container's name, not an option value. Detected text, JSON or dedup-summary output errors exit 1 and stop/reap only the local Docker log reader, including when cancellation also occurs. The container keeps running. Output can be partial; blocked writes cannot be interrupted and normal SIGPIPE handling is unchanged.</p>
             <div class="mini-terminal">
 <pre><span class="prompt">$</span> logc docker api --tail 100 --timestamps
 
@@ -724,7 +724,10 @@ COUNT  FIRST     LAST      SOURCE                 ALERT
 2026-08-08T14:31:24.109Z <span class="err">ERROR</span> upstream timeout request_id=req-8f1aa
 
 <span class="ok">-- following Docker logs --</span>
-<span class="dim">Docker options are forwarded directly to docker logs.</span></pre>
+<span class="dim">Docker options are forwarded directly to docker logs.</span>
+
+<span class="dim">Export matching events (Ctrl+C to stop):</span>
+<span class="prompt">$</span> logc docker --tail 100 -m ERROR --dedup --json api &gt; docker-errors.jsonl</pre>
             </div>
           </article>
 

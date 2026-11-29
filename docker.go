@@ -3,8 +3,8 @@ package main
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -112,25 +112,59 @@ func dockerCommand(args []string) int {
 	cmd := exec.CommandContext(ctx, docker, dockerLogsArgs(dockerInput)...)
 	cmd.Stdin = os.Stdin
 	source := "docker:" + container
-	if err := runDockerLogCommand(ctx, cmd, source, query, out); err != nil && ctx.Err() == nil {
+	if err := runDockerLogCommand(ctx, cmd, source, query, out); err != nil && (isDockerOutputError(err) || ctx.Err() == nil) {
 		fmt.Fprintln(os.Stderr, "logc docker:", err)
 		return 1
 	}
 	return 0
 }
 
+type dockerOutputError struct {
+	Source string
+	Err    error
+}
+
+func (err *dockerOutputError) Error() string {
+	return fmt.Sprintf("failed to write logs from %s: %v", sanitizeTerminalText(err.Source), err.Err)
+}
+
+func (err *dockerOutputError) Unwrap() error { return err.Err }
+
+func isDockerOutputError(err error) bool {
+	var outputErr *dockerOutputError
+	return errors.As(err, &outputErr)
+}
+
 func runDockerLogCommand(ctx context.Context, cmd *exec.Cmd, source string, query Query, out *printer) error {
-	reader, writer := io.Pipe()
+	reader, writer, err := os.Pipe()
+	if err != nil {
+		return err
+	}
 	defer reader.Close()
+	defer writer.Close()
 	cmd.Stdout, cmd.Stderr = writer, writer
 	if err := cmd.Start(); err != nil {
 		_ = writer.Close()
 		return err
 	}
+	_ = writer.Close()
+	stopWatching := make(chan struct{})
+	watchDone := make(chan struct{})
+	go func() {
+		defer close(watchDone)
+		select {
+		case <-ctx.Done():
+			stopLogCommand(cmd, reader)
+		case <-stopWatching:
+		}
+	}()
+	defer func() {
+		close(stopWatching)
+		<-watchDone
+	}()
 	done := make(chan error, 1)
 	go func() {
 		runErr := cmd.Wait()
-		_ = writer.Close()
 		done <- runErr
 	}()
 
@@ -138,28 +172,36 @@ func runDockerLogCommand(ctx context.Context, cmd *exec.Cmd, source string, quer
 	scanner.Buffer(make([]byte, 64*1024), maxCarryBytes)
 	filter := &follower{query: query}
 	state := &fileState{}
+	writeLine := func(line string) error {
+		if out.json {
+			return out.block(source, []string{line}, "")
+		}
+		writer := &blockWriter{writer: out.output()}
+		_, err := fmt.Fprintln(writer, out.decorate(line))
+		return err
+	}
+	var outputErr error
+scan:
 	for scanner.Scan() {
 		for _, selected := range filter.streamFilter(state, []string{strings.TrimSuffix(scanner.Text(), "\r")}) {
-			if out.json {
-				out.block(source, []string{selected}, "")
-			} else {
-				fmt.Fprintln(out.output(), out.decorate(selected))
+			if outputErr = writeLine(selected); outputErr != nil {
+				break scan
 			}
 		}
 	}
-	if summary, ok := takeStreamDedupSummary(state); ok {
-		if out.json {
-			out.block(source, []string{summary}, "")
-		} else {
-			fmt.Fprintln(out.output(), out.decorate(summary))
+	if outputErr == nil {
+		if summary, ok := takeStreamDedupSummary(state); ok {
+			outputErr = writeLine(summary)
 		}
 	}
 	scanErr := scanner.Err()
-	if scanErr != nil {
-		_ = reader.CloseWithError(scanErr)
+	if outputErr != nil || scanErr != nil {
 		stopLogCommand(cmd, reader)
 	}
 	runErr := <-done
+	if outputErr != nil {
+		return &dockerOutputError{Source: source, Err: outputErr}
+	}
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}

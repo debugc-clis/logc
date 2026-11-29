@@ -127,6 +127,7 @@ that name, use `logc ./completion` or `logc -- completion` instead.
 
 - **Watch stops when its dashboard cannot be written:** detected render failures exit 1, close watched files or stop/reap the local journal reader, and are not hidden by simultaneous cancellation. Normal Ctrl+C behavior remains unchanged.
 - **File followers stop on output failure:** default/targeted file follow, the live phase of search-follow and traditional system-file fallback now exit 1 on a detected stdout write error and close retained files, rather than continuing invisibly. Healthy cancellation still exits normally.
+- **Docker streams stop on output failure:** detected text, JSON or dedup-summary write errors stop and reap the local `docker logs` reader, then exit 1 instead of silently consuming logs. The container keeps running; already-blocked writes cannot be interrupted.
 - **Search exports fail visibly:** detected stdout write failures abort file/gzip searches with exit code 1 instead of reporting success. The failed search does not proceed into follow; partial output must not be treated as a complete export.
 - **Configuration section mistakes fail early:** unknown nonempty headers such as `[grop.api]` now report the configuration path and line instead of silently treating following settings as global. Use `[group.api]` for a source, not `[api]`.
 - **Empty time windows fail early:** an explicit `--since ''` returns exit code 2 instead of silently behaving as if the option were omitted. This also catches empty shell variables in file, watch and system commands; Docker keeps its native argument handling.
@@ -328,8 +329,9 @@ logc /srv/api/log --json > live.jsonl
 
 Coverage includes the live phase after a successful file search with `-f` and
 `logc system`'s traditional-file fallback, not ordinary journald streams. Watch
-has its own dashboard protection described below. This is not a guarantee
-for Docker or every other command's output. It cannot interrupt a write
+has its own dashboard protection described below, and Docker streaming has the
+separate protection described in its section. This is not a guarantee for every
+command's output. It cannot interrupt a write
 that is already blocked, make exports atomic, or guarantee durable storage.
 
 ### 3. Search, then follow
@@ -444,6 +446,25 @@ identifies `path` as `docker:api`, `category` as `container`, and `module` as
 are forwarded in their original order; Docker still validates its native options.
 
 Follow mode is enabled by default. A container name or ID is required; `logc docker --` reports a usage error rather than starting a stream.
+
+For example, export matching container events while keeping filtering and
+duplicate suppression:
+
+```bash
+logc docker --tail 100 -m ERROR --dedup --json api > docker-errors.jsonl
+```
+
+A detected stdout write error or short write stops this Docker stream with
+exit code **1** and a source-specific diagnostic on stderr. Text, JSON and
+deduplication summaries are covered, including a final summary during cancellation.
+The failed output is not retried and no later events are written; logc closes
+its pipes and stops/reaps only the owned local `docker logs` reader, not the
+container. An observed output failure takes precedence over cancellation or
+reader exit. Healthy EOF and Ctrl+C behavior are unchanged. Normal OS SIGPIPE
+handling still applies to closed pipelines; use `set -o pipefail` when checking
+pipeline status. Already-blocked writes cannot be interrupted, output can be
+partial, and successful writes do not guarantee durable storage. Ordinary
+system/journal streams are outside this Docker-specific guarantee.
 
 ### 7. Inspect discovered sources
 

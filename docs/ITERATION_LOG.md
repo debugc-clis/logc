@@ -1315,3 +1315,94 @@ https://github.com/debugc-clis/logc/actions/runs/46016142594.
 This documentation-only follow-up records the confirmed result. Landing-page
 source is pushed; the existing certificate mismatch still prevents confirming
 the live deployment.
+
+## 2026-11-29 — Stop Docker readers after output failure
+
+### PM selection and isolation
+
+The previous main commit `4f03654` matched origin/main; its four CI jobs passed.
+GitHub had no open PRs and only the existing Homebrew issue #2. PM selected the
+remaining Docker stdout-error gap over the broader native system-reader work:
+an SRE exporting container errors must not silently keep consuming logs when
+the destination rejects writes. Homebrew and verified binary distribution
+remain backlog items, not newly advertised capabilities.
+
+The original checkout contains the owner's uncommitted landing-page design
+system changes. This iteration used a detached worktree from origin/main under
+an exclusive iteration lock. Those tracked diffs and untracked UI files were
+checked against their initial bytes and left unchanged; they are not part of
+this publication. The dirty original checkout must not be blindly pulled or
+reset to incorporate this iteration.
+
+Coordinator reproduced the actual CLI with an isolated fake Docker executable
+printing one event and then becoming a silent reader. With read-only stdout,
+the original command stayed alive beyond 1.2 seconds, returned 0 only after
+SIGTERM and printed no diagnostic. No Docker daemon or production logs were
+used. PM, bounded Staff Go implementation and independent QA were delegated
+separately; engineering owned only `docker.go` and `docker_output_test.go`.
+
+### Implemented behavior and boundaries
+
+- Detect errors and short writes for Docker text, JSON, streaming dedup
+  summaries and EOF/cancellation-time summaries. Preserve source and underlying
+  error identity in a typed error; report a diagnostic and exit 1.
+- Stop writing immediately after the first observed failure; do not retry or
+  append a final summary. Close the pipe, stop only the owned immediate local
+  `docker logs` reader and reap it through the existing single Wait owner.
+  Containers are not stopped.
+- An observed output failure takes precedence over cancellation or reader exit.
+  Healthy EOF/cancellation, filters, source metadata, Docker arguments, terminal
+  sanitization and normal OS SIGPIPE behavior remain unchanged.
+- No claim to interrupt an already-blocked write, atomically export logs,
+  guarantee durable storage, or fix ordinary native system/journal output.
+  README and the Docker landing-page example describe the exact scope and show
+  `logc docker --tail 100 -m ERROR --dedup --json api > docker-errors.jsonl`.
+
+### Verification and publication
+
+Engineering reproduced ignored output errors in a retained behavioral test and
+passed local targeted/full race tests, vet, formatting and build. Coordinator
+added explicit final-summary/cancellation priority coverage and typed/source
+assertions. Tests cover error/short-write phases, finite/silent/flooding/nonzero
+readers, no writes after failure, reaping, healthy EOF and cancellation, actual
+CLI read-only stdout and unchanged SIGPIPE; existing oversized-line and stream
+cancellation regressions remain in the suite.
+
+Coordinator's isolated CLI replay now exits 1 promptly for both text and JSON
+(0.069s and 0.013s observed locally), with a `docker:api` output diagnostic.
+The documented JSON-export command passed metadata/EOF-dedup checks; healthy
+SIGTERM still exits 0. Static landing checks passed fragment links, project
+address, export syntax and the unchanged Homebrew-unavailable notice.
+
+Landing edits are prose/example-only and do not publish the owner's pending UI
+redesign. A desktop light screenshot of the actual changed Docker card was
+visually checked. Mobile DOM reflow/theme checks passed at CSS width 391px
+without horizontal overflow, but screenshot capture was unreliable and the
+subsequent browser session expired. Dark/mobile visual verification is partial,
+not a complete visual pass; no user browser was terminated. The known
+`https://logc.com/` certificate hostname mismatch (curl 60) still prevents
+confirming a live deployment. No TLS bypass or infrastructure change occurred.
+
+Independent QA found a further inherited-pipe cleanup hang: an immediate helper
+could exit while a descendant retained its output pipe, keeping os/exec's hidden
+copier and Wait blocked after an already-returned write error. Coordinator
+replaced the hidden copier with an owned OS pipe, closed the parent write end
+after Start, and joined a context watcher that closes the owned read transport
+and stops only the immediate reader. Retained gate-controlled descendant tests
+cover error/short-write cleanup and healthy cancellation in both formats,
+without killing the descendant fixture. This is distinct from blocked-output
+write cancellation, which remains outside the guarantee.
+
+Independent QA accepted the revised lifecycle implementation: unchanged external
+inherited-pipe/final-summary probes passed ten race repetitions, as did 300
+aggregate failure-cleanup iterations without accumulating goroutines. Retained
+Docker tests passed three race repetitions and the full race suite in 41.243s,
+followed by vet, build and formatting. Coordinator final uncached targeted race
+tests passed in 12.839s, full race tests in 41.453s, then vet, a unique temporary
+build, formatting and smoke tests. A trailing-blank-line review finding was
+removed before the final diff check. These are local macOS arm64/Go 1.22.2
+results; commit/push and remote CI results are recorded separately below.
+
+Next priorities: ordinary native system/systemd reader output errors; then
+installation/distribution validation. Preserve the pending UI design-system
+work separately and reconcile it with published Docker documentation on review.
