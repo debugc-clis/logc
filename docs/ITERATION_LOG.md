@@ -1406,3 +1406,16 @@ results; commit/push and remote CI results are recorded separately below.
 Next priorities: ordinary native system/systemd reader output errors; then
 installation/distribution validation. Preserve the pending UI design-system
 work separately and reconcile it with published Docker documentation on review.
+
+Implementation `0c16508` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable CI jobs passed race tests, vet and builds:
+https://github.com/debugc-clis/logc/actions/runs/46326161376.
+The existing `Workers Builds: logc` check also completed successfully for that
+commit. This confirms the configured build check, not a working public domain:
+`https://logc.com/` still fails certificate hostname verification. This
+documentation-only follow-up records the confirmed remote result.
+
+The owner's original dirty main checkout was deliberately not fast-forwarded:
+its tracked UI diff and three untracked design-system files remain byte-for-byte
+unchanged. Reconcile that pending work with origin/main before its eventual
+publication; do not overwrite it with a reset or blindly stage it.
