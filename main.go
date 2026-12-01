@@ -345,7 +345,7 @@ func realMain() int {
 		} else {
 			runErr = runSystemUnit(ctx, resolved.JournalUnit, cfg.Lines, follow)
 		}
-		if runErr != nil && ctx.Err() == nil {
+		if runErr != nil && (isSystemOutputError(runErr) || ctx.Err() == nil) {
 			out.errorf("%v", runErr)
 			return 1
 		}
@@ -662,7 +662,7 @@ func systemCommand(args []string) int {
 }
 
 func systemCommandFailed(ctx context.Context, err error) bool {
-	return err != nil && (isFileOutputError(err) || isSearchOutputError(err) || ctx.Err() == nil)
+	return err != nil && (isSystemOutputError(err) || isFileOutputError(err) || isSearchOutputError(err) || ctx.Err() == nil)
 }
 
 func listCommand(args []string) int {

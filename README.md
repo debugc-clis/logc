@@ -128,6 +128,7 @@ that name, use `logc ./completion` or `logc -- completion` instead.
 - **Watch stops when its dashboard cannot be written:** detected render failures exit 1, close watched files or stop/reap the local journal reader, and are not hidden by simultaneous cancellation. Normal Ctrl+C behavior remains unchanged.
 - **File followers stop on output failure:** default/targeted file follow, the live phase of search-follow and traditional system-file fallback now exit 1 on a detected stdout write error and close retained files, rather than continuing invisibly. Healthy cancellation still exits normally.
 - **Docker streams stop on output failure:** detected text, JSON or dedup-summary write errors stop and reap the local `docker logs` reader, then exit 1 instead of silently consuming logs. The container keeps running; already-blocked writes cannot be interrupted.
+- **Native system exports fail visibly:** `logc system` and filtered systemd-unit searches now stop their local reader on detected stdout errors or short writes, including header and dedup-summary failures. The service stays running; unfiltered systemd-unit passthrough is outside this guarantee.
 - **Search exports fail visibly:** detected stdout write failures abort file/gzip searches with exit code 1 instead of reporting success. The failed search does not proceed into follow; partial output must not be treated as a complete export.
 - **Configuration section mistakes fail early:** unknown nonempty headers such as `[grop.api]` now report the configuration path and line instead of silently treating following settings as global. Use `[group.api]` for a source, not `[api]`.
 - **Empty time windows fail early:** an explicit `--since ''` returns exit code 2 instead of silently behaving as if the option were omitted. This also catches empty shell variables in file, watch and system commands; Docker keeps its native argument handling.
@@ -328,11 +329,10 @@ logc /srv/api/log --json > live.jsonl
 ```
 
 Coverage includes the live phase after a successful file search with `-f` and
-`logc system`'s traditional-file fallback, not ordinary journald streams. Watch
-has its own dashboard protection described below, and Docker streaming has the
-separate protection described in its section. This is not a guarantee for every
-command's output. It cannot interrupt a write
-that is already blocked, make exports atomic, or guarantee durable storage.
+`logc system`'s traditional-file fallback. Watch, native system streams and Docker
+streaming have the separate protections described in their sections. This is not
+a guarantee for every command's output. It cannot interrupt a write that is
+already blocked, make exports atomic, or guarantee durable storage.
 
 ### 3. Search, then follow
 
@@ -415,6 +415,25 @@ logc system api -n 200
 ```
 
 On systemd machines, `logc system` uses `journalctl`. Distribution-specific file paths remain configurable for systems that use traditional log files.
+
+Export matching host events while retaining duplicate suppression:
+
+```bash
+logc system ERROR --since 30m --dedup --json > system-errors.jsonl
+```
+
+This command keeps following; use Ctrl+C to stop it. Native system streams and
+filtered systemd-unit searches detect stdout errors and short writes in text
+headers, log lines, JSON and deduplication summaries. A detected output failure
+reports its source on stderr and exits **1**, even if cancellation or reader
+exit occurs at the same time. No later output or final summary is attempted.
+logc closes its owned pipes and stops/reaps only its local journal/kernel/system
+reader, not the monitored service. Healthy cancellation and normal OS SIGPIPE
+behavior are unchanged. Use `set -o pipefail` to check a pipeline's exit status.
+
+The unfiltered systemd-unit passthrough path is not covered by this guarantee.
+Already-blocked stdout/stderr writes cannot be interrupted; an export may be
+partial, and successful writes do not guarantee durable storage.
 
 ### 6. Follow Docker containers
 

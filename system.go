@@ -3,7 +3,9 @@ package main
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"runtime"
@@ -180,15 +182,69 @@ func runSystemUnitFiltered(ctx context.Context, unit string, lines int, follow b
 	return runFilteredCommand(ctx, cmd, "systemd:"+unit, q, out)
 }
 
+type systemOutputError struct {
+	Source string
+	Err    error
+}
+
+func (err *systemOutputError) Error() string {
+	return fmt.Sprintf("failed to write logs from %s: %v", sanitizeTerminalText(err.Source), err.Err)
+}
+
+func (err *systemOutputError) Unwrap() error { return err.Err }
+
+func isSystemOutputError(err error) bool {
+	var outputErr *systemOutputError
+	return errors.As(err, &outputErr)
+}
+
 func runFilteredCommand(ctx context.Context, cmd *exec.Cmd, source string, q Query, out *printer) error {
-	pipe, err := cmd.StdoutPipe()
+	pipe, writer, err := os.Pipe()
 	if err != nil {
 		return err
 	}
-	cmd.Stderr = out.errors()
+	defer pipe.Close()
+	defer writer.Close()
+	stderr, stderrWriter, err := os.Pipe()
+	if err != nil {
+		return err
+	}
+	defer stderr.Close()
+	defer stderrWriter.Close()
+	cmd.Stdout, cmd.Stderr = writer, stderrWriter
 	if err := cmd.Start(); err != nil {
 		return err
 	}
+	_ = writer.Close()
+	_ = stderrWriter.Close()
+	stop := func() {
+		stopLogCommand(cmd, pipe)
+		_ = stderr.Close()
+	}
+	stopWatching := make(chan struct{})
+	watchDone := make(chan struct{})
+	go func() {
+		defer close(watchDone)
+		select {
+		case <-ctx.Done():
+			stop()
+		case <-stopWatching:
+		}
+	}()
+	defer func() {
+		close(stopWatching)
+		<-watchDone
+	}()
+	waitDone := make(chan error, 1)
+	go func() { waitDone <- cmd.Wait() }()
+	stderrDone := make(chan error, 1)
+	go func() {
+		_, err := io.Copy(&blockWriter{writer: out.errors()}, stderr)
+		if err != nil {
+			stop()
+		}
+		stderrDone <- err
+	}()
 
 	s := bufio.NewScanner(pipe)
 	buf := make([]byte, 64*1024)
@@ -196,42 +252,54 @@ func runFilteredCommand(ctx context.Context, cmd *exec.Cmd, source string, q Que
 	filter := &follower{query: q}
 	state := &fileState{}
 	headerShown := false
+	writeLine := func(line string) error {
+		if out.json {
+			return out.block(source, []string{line}, "")
+		}
+		writer := &blockWriter{writer: out.output()}
+		if !headerShown {
+			fmt.Fprintln(writer)
+			fmt.Fprintln(writer, out.header(source, "following"))
+			headerShown = true
+		}
+		fmt.Fprintf(writer, "  %s\n", out.decorate(line))
+		return writer.err
+	}
+	var outputErr error
+scan:
 	for s.Scan() {
 		line := strings.TrimSuffix(s.Text(), "\r")
 		for _, selected := range filter.streamFilter(state, []string{line}) {
-			if out.json {
-				out.block(source, []string{selected}, "")
-				continue
+			if outputErr = writeLine(selected); outputErr != nil {
+				break scan
 			}
-			if !headerShown {
-				fmt.Fprintln(out.output())
-				fmt.Fprintln(out.output(), out.header(source, "following"))
-				headerShown = true
-			}
-			fmt.Fprintf(out.output(), "  %s\n", out.decorate(selected))
 		}
 	}
-	if summary, ok := takeStreamDedupSummary(state); ok {
-		if out.json {
-			out.block(source, []string{summary}, "")
-		} else {
-			if !headerShown {
-				fmt.Fprintln(out.output())
-				fmt.Fprintln(out.output(), out.header(source, "following"))
-			}
-			fmt.Fprintf(out.output(), "  %s\n", out.decorate(summary))
+	if outputErr == nil {
+		if summary, ok := takeStreamDedupSummary(state); ok {
+			outputErr = writeLine(summary)
 		}
 	}
 	scanErr := s.Err()
-	if scanErr != nil {
-		stopLogCommand(cmd, pipe)
+	if outputErr != nil || scanErr != nil {
+		stop()
 	}
-	waitErr := cmd.Wait()
-	if scanErr != nil {
-		return scanErr
+	waitErr := <-waitDone
+	stderrErr := <-stderrDone
+	if outputErr != nil {
+		return &systemOutputError{Source: source, Err: outputErr}
 	}
 	if ctx.Err() != nil {
 		return ctx.Err()
+	}
+	if stderrErr != nil && errors.Is(scanErr, os.ErrClosed) && !errors.Is(stderrErr, os.ErrClosed) {
+		return stderrErr
+	}
+	if scanErr != nil {
+		return scanErr
+	}
+	if stderrErr != nil {
+		return stderrErr
 	}
 	return waitErr
 }

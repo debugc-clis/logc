@@ -1419,3 +1419,96 @@ The owner's original dirty main checkout was deliberately not fast-forwarded:
 its tracked UI diff and three untracked design-system files remain byte-for-byte
 unchanged. Reconcile that pending work with origin/main before its eventual
 publication; do not overwrite it with a reset or blindly stage it.
+
+## 2026-12-01 — Native system-stream output failures
+
+### PM scope and baseline
+
+Origin/main was `2dd22c3`; the previous implementation and documentation CI
+passed all four Ubuntu/macOS Intel / Go 1.22/stable jobs. The existing Workers
+build check also passed. No open PRs were found; the sole open issue remains
+Homebrew distribution (#2), which is still explicitly unavailable in the docs.
+PM selected the proven native system/systemd filtered-stream stdout gap rather
+than mixing unverified installation work into the same change.
+
+Coordinator reproduced `runFilteredCommand` returning nil after a finite fake
+producer's output was sent to a read-only descriptor. This is a direct native
+stream-function reproduction on macOS, not a claim of running Linux journald.
+The isolated regression overlay intentionally failed on the original source.
+No production system logs or services were read or changed.
+
+An exclusive lock and detached worktree from origin/main isolate this run from
+the owner's pending UI redesign. The original README/index diff and untracked
+design-system files remain outside this publication. PM, Staff engineering and
+independent QA were delegated separately with disjoint write scopes. Engineering
+owns only the native stream implementation, two relevant CLI error predicates
+and its regression tests; coordinator owns documentation and publication.
+
+### Implemented behavior and limits
+
+Native `logc system` streams and filtered systemd-unit searches must detect
+stdout errors/short writes in blank/header/body text, JSON and streaming/final
+dedup summaries; stop further output; close owned transports; stop/reap only the
+immediate local reader; and report a source-aware error with exit 1. An observed
+output failure must win over cancellation or helper completion. Healthy EOF,
+filtering, source metadata, cancellation and normal SIGPIPE remain compatible.
+Inherited stdout/stderr transports must not hang cleanup or require killing
+descendants. Already-blocked stdout/stderr writes, durable/atomic exports and
+unfiltered systemd-unit passthrough are outside this guarantee.
+
+README and the system landing card explain the scope and show:
+`logc system ERROR --since 30m --dedup --json > system-errors.jsonl`.
+This command keeps following until interrupted; it is not a finite export.
+
+### Verification and publication
+
+The existing landing layout was checked in an isolated Chrome context at
+1280x900 and 390x844 in both OS-emulated light/dark themes. Screenshots of the
+changed native-system card were inspected; the command and limitations wrap
+without page-level horizontal overflow. Saved screenshots are local iteration
+evidence, not a new published UI redesign. Only the owned preview tab/server
+were closed. Screenshot tool file-path access was unavailable, so returned
+image bytes were saved through the local terminal instead. The pre-existing
+missing favicon request returned 404; no unrelated favicon change was made.
+
+`https://logc.com/` still fails certificate hostname verification (curl 60).
+A successful build/push must not be described as a confirmed working public
+domain; no certificate bypass or production infrastructure change was attempted.
+Engineering, independent QA, final checks and publication results follow below.
+
+Staff implemented explicit owned stdout/stderr pipes with a single process Wait
+owner and a joined cancellation watcher. This avoids inherited-output hangs
+without killing a process group or the monitored service. Retained tests cover
+text/JSON phases, error/short-write precedence, final dedup, silent/flooding and
+nonzero readers, inherited transports, startup cleanup, healthy EOF/cancellation,
+filter/context/dedup, CRLF and terminal sanitization. Linux-only CLI fixtures
+exercise both filtered unit routing and `system --kernel` with fake journalctl,
+systemctl and dmesg. They skip locally on macOS; cross-compilation is not treated
+as executed Linux validation.
+
+Independent review also verified a stderr-cause regression introduced by the
+new transport: a failed diagnostic writer closed stdout, so the resulting
+scanner closed-file error masked the original diagnostic-write error.
+Coordinator reproduced that failure, preserved the original stderr cause when
+the scanner error is only a cleanup-induced close, and retained error/short-write
+regressions. Genuine scan errors, typed stdout failures and cancellation retain
+their intended priority. Final review and local/remote results follow below.
+
+Independent QA accepted the final native-stream scope. Its race overlay passed
+144 output-phase cases and 24 inherited-transport cases, plus cancellation
+before final summaries, helper exit before cancellation, stderr separation,
+oversized lines, read-only stdout and SIGPIPE. Ten repeated race runs included
+300 cleanup cycles with FD/goroutine growth checks. The stderr-cause probe that
+failed before the correction now passes, as do the retained regressions.
+
+Coordinator final uncached targeted race tests passed in 7.565s, full race tests
+in 41.834s; vet, a unique temporary-output build, CLI version/system-help smoke
+tests, Go formatting and diff checks passed. Static checks passed IDs/fragment
+targets, native export syntax, source-scope wording, project URL and the
+Homebrew-unavailable notice. These are macOS arm64/Go 1.22.2 results. Both Linux
+CLI routes await the post-push CI matrix; publication is recorded below after
+the normal push and remote checks.
+
+Next priorities after validation: verify source/binary installation and
+Homebrew publication prerequisites; reconcile the owner's pending UI work
+separately rather than silently including it in a scheduled CLI change.

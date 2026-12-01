@@ -701,7 +701,7 @@ COUNT  FIRST     LAST      SOURCE                 ALERT
 
           <article class="card example-card">
             <div class="example-label"><span class="badge">07</span><span><span class="example-syntax">logc system [REGEX]</span></span></div>
-            <p class="example-when">Use when the failure may involve systemd, the kernel, networking, or another host-level service.</p>
+            <p class="example-when">Use when the failure may involve systemd, the kernel, networking, or another host-level service. Native system streams and filtered systemd-unit searches exit 1 on detected stdout errors or short writes, stop/reap only the local reader and leave the service running. This includes headers and final dedup summaries during cancellation, not unfiltered unit passthrough. Output may be partial; already-blocked writes cannot be interrupted.</p>
             <div class="mini-terminal">
 <pre><span class="prompt">$</span> logc system ERROR --since 30m
 
@@ -709,7 +709,10 @@ COUNT  FIRST     LAST      SOURCE                 ALERT
 2026-08-08 14:22:38 host systemd[1]: api.service failed with result 'exit-code'
 
 <span class="ok">-- following system logs --</span>
-<span class="dim">Use --kernel for the kernel-only stream.</span></pre>
+<span class="dim">Use --kernel for the kernel-only stream.</span>
+
+<span class="dim">Export matching events (Ctrl+C to stop):</span>
+<span class="prompt">$</span> logc system ERROR --since 30m --dedup --json &gt; system-errors.jsonl</pre>
             </div>
           </article>
 
