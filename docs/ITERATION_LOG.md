@@ -1512,3 +1512,18 @@ the normal push and remote checks.
 Next priorities after validation: verify source/binary installation and
 Homebrew publication prerequisites; reconcile the owner's pending UI work
 separately rather than silently including it in a scheduled CLI change.
+
+Implementation `a2cfa05` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable jobs passed race tests, vet and builds:
+https://github.com/debugc-clis/logc/actions/runs/46615448944.
+The Linux jobs execute the retained fake-journalctl filtered-unit and fake-dmesg
+system-command CLI regressions, including read-only stdout and SIGPIPE cases;
+these are isolated fixtures, not access to real system services.
+The existing `Workers Builds: logc` check also passed for that commit. Public
+domain availability remains unconfirmed because of the previously verified
+certificate mismatch. This documentation-only follow-up records those results.
+
+The original main checkout was not fast-forwarded over pending UI work. Its
+tracked UI diff and three untracked design-system files were byte-checked and
+remain unchanged. The isolated publication contains only this iteration's
+implementation, tests and corresponding documentation.
