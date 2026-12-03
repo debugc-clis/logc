@@ -1527,3 +1527,97 @@ The original main checkout was not fast-forwarded over pending UI work. Its
 tracked UI diff and three untracked design-system files were byte-checked and
 remain unchanged. The isolated publication contains only this iteration's
 implementation, tests and corresponding documentation.
+
+## 2026-12-03 — Safer checkout-based source installation
+
+### PM selection and isolation
+
+Origin/main was `cc977a5`; its four Ubuntu/macOS Intel / Go 1.22/stable CI jobs
+and the existing Workers build check passed. No open PRs were found. The sole
+issue remains Homebrew distribution (#2); tags and releases were empty, so no
+binary/Homebrew availability is newly claimed or published in this run.
+
+PM selected checkout installer safety for the SRE onboarding journey. The
+original script runs `go build -o logc .` in its caller's current directory:
+running it outside the checkout fails, while running it from another Go module
+can build the wrong program and overwrite or leave a local `logc` file.
+Coordinator reproduced the real outside-checkout failure with exit 1 and
+`go.mod file not found`. Build-failure prevention of installation already
+existed through `set -e`; this run preserves and tests that behavior rather
+than claiming it as a new feature.
+
+An exclusive lock and detached worktree preserve the owner's pending main-root
+UI changes. PM, bounded Staff Go/shell engineering and independent QA were
+delegated separately; engineering owns only the installer and its Go behavioral
+regressions, while coordinator owns README, landing copy and iteration records.
+
+### Implemented behavior and boundaries
+
+Resolve and build the checkout containing the script, use a unique temporary
+build directory, install only after a successful build, and clean owned
+temporary output on success/failure and catchable cancellation. Preserve the
+default VERSION=dev and PREFIX=/usr/local, caller-relative prefixes, and
+explicit version overrides. Do not overwrite caller/checkout artifacts; only
+the requested installation destination is eligible for replacement.
+
+The README and landing utility-command card show the user-local source method:
+`PREFIX="$HOME/.local" sh /path/to/logc/scripts/install.sh`, followed by adding
+`$HOME/.local/bin` to PATH. This requires Go and an existing checkout; it is not
+a release downloader or Homebrew installation. No sudo, shell-profile editing,
+new dependency, release tag or production infrastructure change is included.
+Arbitrary symlink invocation, atomic installation/rollback and cleanup after
+uncatchable SIGKILL are not promised.
+
+### Validation and publication
+
+The changed landing card was visually inspected at 1280x900 and 390x844 in both
+OS-emulated light and dark themes in an isolated Chrome context. Commands and
+supporting text wrap without page-level horizontal overflow. Screenshots were
+saved as local iteration evidence; only the owned preview tab/server were
+closed. The owner's uncommitted redesign was not published. The pre-existing
+missing favicon request was not treated as part of this installer change.
+
+`https://logc.com/` still fails certificate hostname verification (curl 60).
+Source push, CI/build-check success and confirmed public-domain availability
+remain separate outcomes; no certificate bypass was attempted.
+Engineering, independent review, real-install smoke and publication evidence
+are recorded below after validation.
+
+Staff retained behavioral regressions for source/argument/version forwarding,
+caller/checkout sentinel preservation, mode 0755, build/install failures,
+temporary cleanup, owned-child cancellation/reaping and POSIX shell syntax.
+Coordinator additionally reproduced leading-dash PREFIX being parsed as an
+install option and relative TMPDIR breaking Go's workspace after the source
+directory change. The script now normalizes both against caller PWD before
+using them, exports the normalized TMPDIR, and retains combined regressions.
+
+Real logc source installation passed from an unrelated Go module with spaced
+PREFIX/TMPDIR, then with leading-dash PREFIX and relative TMPDIR. Installed
+version/help commands passed, caller sentinels remained unchanged, and temporary
+build output was removed. No installation into /usr/local was attempted.
+
+Independent QA accepted the bounded PM scope. Its native-install/real-Go minimal
+module probes passed six shell/path combinations. Its broader harness passed
+20/24 cases; four synthetic non-forwarding wrapper cases leave a descendant
+sleep process alive even though the installer reaps its tracked direct child,
+removes temporary output and does not install. This is a verified descendant
+supervision limitation, not evidence of an actual-Go compiler orphan, and not
+part of the promised direct-child contract. QA specifically advised against
+rushing recursive PID scans with ownership/reparenting races. README now states
+the limitation and the lack of atomic installation/rollback. No broad process
+group or unrelated user-process killing was added.
+
+Final local installer race tests passed in 2.251s and the uncached full race
+suite in 42.822s, followed by vet, a unique temporary-output build, Go formatting,
+POSIX shell syntax and diff checks. Static documentation checks passed links,
+installer syntax, scope/default-version wording and the Homebrew notice.
+The retained default-prefix test shadows install and checks exact /usr/local/bin
+arguments without touching that system directory. Independent final review
+accepted the documented direct-child scope and these additional regressions.
+These are macOS arm64/Go 1.22.2 results, not yet Linux CI results. Normal push,
+remote CI and existing build-check outcomes are recorded separately below.
+
+Next priorities: investigate safe dedicated process-group supervision for build
+helpers with Linux/macOS tests; verify Go installation PATH/version provenance,
+then the remaining Homebrew and binary-release publication prerequisites.
+Reconcile the pending UI design-system work separately before its publication.

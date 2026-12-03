@@ -66,6 +66,27 @@ install -m 0755 ./bin/logc ~/.local/bin/logc
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
+Alternatively, use the checked-out source installer from any directory. Replace
+`/path/to/logc` with the checkout location:
+
+```bash
+PREFIX="$HOME/.local" sh /path/to/logc/scripts/install.sh
+export PATH="$HOME/.local/bin:$PATH"
+logc version
+```
+
+The installer requires Go, builds that checkout in a temporary directory and
+installs to `$PREFIX/bin/logc` (`/usr/local/bin/logc` by default). It does not
+leave a build binary in the checkout or overwrite a caller-directory file named
+`logc`. A failed build leaves the installation destination untouched. Set
+`VERSION` to override the binary's version label; its default is `dev`. This is
+a source-build installer, not a downloadable release or a Homebrew installation.
+
+On caught INT/TERM, it terminates and reaps its tracked direct child and removes
+its temporary build directory. It does not guarantee termination of subprocess
+descendants or cleanup after SIGKILL. Installation is not transactional: once
+copying starts, interruption or an installation error can affect the destination.
+
 ### Homebrew — working on it
 
 ```bash
