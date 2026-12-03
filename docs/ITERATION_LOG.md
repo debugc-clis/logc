@@ -1621,3 +1621,16 @@ Next priorities: investigate safe dedicated process-group supervision for build
 helpers with Linux/macOS tests; verify Go installation PATH/version provenance,
 then the remaining Homebrew and binary-release publication prerequisites.
 Reconcile the pending UI design-system work separately before its publication.
+
+Implementation `ca58f7e` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable CI jobs passed the full race suite, vet and
+build, including the retained installer regression tests:
+https://github.com/debugc-clis/logc/actions/runs/47073348683.
+The existing `Workers Builds: logc` check also passed for that commit. This is
+build-check evidence, not confirmation that the public domain's certificate
+problem is fixed. No tags, releases or Homebrew package were published.
+
+This documentation-only follow-up records those remote results. The original
+main checkout was not fast-forwarded over the owner's pending UI work; its
+tracked diff and three untracked design-system files remain byte-for-byte
+unchanged. Reconcile that work with origin/main separately before publishing it.
