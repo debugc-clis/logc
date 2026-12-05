@@ -1634,3 +1634,95 @@ This documentation-only follow-up records those remote results. The original
 main checkout was not fast-forwarded over the owner's pending UI work; its
 tracked diff and three untracked design-system files remain byte-for-byte
 unchanged. Reconcile that work with origin/main separately before publishing it.
+
+## 2026-12-05 — Identify installed builds without runtime lookups
+
+### PM scope and reproduction
+
+Origin/main was `a85fc0a`; its four Ubuntu/macOS Intel / Go 1.22/stable CI jobs
+and existing Workers build check passed. No open PRs were found; the only open
+issue remains Homebrew distribution (#2), with no published tags/releases.
+PM selected version provenance over speculative build-process-group work or
+bundling unrelated installation PATH changes.
+
+Coordinator installed the actual public module through Go into an isolated
+GOBIN/GOPATH. It resolved `v0.0.0-20261203091413-a85fc0a319cc`, and `go version -m`
+confirmed that embedded version, but `logc version` still printed `dev`.
+A normal clean Git clone similarly embedded the full revision/clean status
+while reporting only `dev`. Go 1.22.2 did not embed VCS metadata in the isolated
+linked worktree, even with buildvcs enabled; absence must remain an honest
+fallback rather than trigger a runtime Git lookup.
+
+An exclusive lock and detached origin/main worktree isolate the owner's pending
+UI changes. PM, Staff engineering and independent QA were delegated separately.
+Engineering owns only the version helper/tests and one printf integration line;
+coordinator owns README, landing copy, iteration records and publication.
+
+### Implemented behavior and compatibility
+
+Existing version aliases retain their early dispatch, one-line shape and
+platform suffix. A nonempty, non-default injected label wins; otherwise use the
+embedded main-module version, then a validated checkout revision shortened to
+12 hex characters as `dev-REV[-dirty]`, then `dev` when unavailable. The full
+40/64-character revision is validated before shortening. Coordinator chose a
+compact 12-character display consistent with Go pseudo-version revision length;
+this is provenance, not a binary checksum or release-availability guarantee.
+
+Default `VERSION=dev` is an automatic-detection placeholder, not a forced
+override. Non-default custom labels remain unchanged. Runtime lookup uses only
+the standard-library embedded build info; no new dependency, option, config/log
+read, Git subprocess or network operation is introduced. Installer/Makefile,
+release workflows, log behavior and process supervision are not changed.
+
+### Verification and publication
+
+Coordinator candidate smoke tests passed in a temporary normal Git clone:
+clean revision, explicit dev fallback, custom label precedence, dirty revision
+and `-buildvcs=false`. An isolated file-proxy module installation of candidate
+source reported its exact synthetic fixture pseudo-version instead of dev.
+That fixture was not published and is not a claimed release. Actual public
+module installation above is separate baseline evidence.
+
+The changed landing utility card was visually checked at 1280x900 and 390x844
+in OS-emulated light and dark themes. Screenshots show wrapped examples without
+page-level horizontal overflow; only the owned preview tab/server were closed.
+The prior missing favicon request remains outside scope. Homebrew still reads
+under construction, and checkout revision output is explicitly illustrative.
+
+The known `https://logc.com/` certificate hostname mismatch persists (curl 60).
+Source push, successful checks and working public-domain access remain separate
+outcomes; no TLS bypass, hosting replacement or production configuration change
+was attempted. Final independent QA, regression and publication results follow.
+
+Independent QA found a defensive validation gap in the initial candidate:
+nonempty malformed main-module versions could bypass revision fallback and
+emit control bytes. This was not an ordinary Go-install failure or evidence of
+remote compromise. Coordinator added standard-library validation of Go semantic
+version syntax, including pseudo-versions, shorthand major/minor versions and
+prerelease/build identifiers, with numeric prerelease leading-zero checks.
+Invalid module values fall through to VCS/dev; explicit custom linker labels
+retain their pre-existing literal behavior. Retained regressions cover malformed
+numbers/suffixes, newline/carriage return, terminal escapes, null and Unicode.
+
+Independent retake QA accepted the final candidate: its differential check
+against the installed Go toolchain's vendored semantic-version validator covered
+38,785 distinct inputs without mismatch. Original malformed-metadata overlays
+and locally ad-hoc-signed executable fixtures now pass. This validates the
+values exposed by debug.ReadBuildInfo; record-boundary bytes already consumed
+by Go's parser are not claimed to be recoverable by logc.
+
+Independent clean/dirty clone, explicit-label/dev/no-VCS and local-proxy module
+variants passed all aliases, exact one-line output/exit/stderr checks, absent or
+malformed/directory/blocking-FIFO configuration paths, and an empty executable
+search path. Independent final race tests passed in 42.480s, then vet, build,
+formatting and diff checks. Coordinator final uncached targeted race tests
+passed in 1.322s, full race in 42.083s, followed by the same required checks and
+repeated actual candidate build/install smoke tests. Static README/landing
+syntax, anchors, fallback wording and Homebrew-unavailable checks passed.
+These are local macOS arm64/Go 1.22.2 results; normal push, Linux/macOS CI and
+existing hosting-build outcomes are recorded separately after publication.
+
+Next priorities: improve installation PATH guidance with verified Go install
+locations; investigate real toolchain cancellation behavior before any process
+supervision expansion; retain Homebrew/binary publication as unshipped work.
+The owner's pending UI design system requires a separate reconciliation review.

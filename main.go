@@ -244,7 +244,7 @@ func realMain() int {
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
 		case "version", "--version", "-version":
-			fmt.Printf("logc %s (%s/%s)\n", version, runtime.GOOS, runtime.GOARCH)
+			fmt.Printf("logc %s (%s/%s)\n", buildVersion(), runtime.GOOS, runtime.GOARCH)
 			return 0
 		case "help", "--help", "-h":
 			usage()

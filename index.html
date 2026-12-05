@@ -791,10 +791,11 @@ Use Tab to complete commands and relevant flags.</span></pre>
 
           <article class="card example-card">
             <div class="example-label"><span class="badge">13</span><span><span class="example-syntax">logc help / version</span></span></div>
-            <p class="example-when">Use these stable utility commands to inspect the installed CLI syntax and build version. The source installer also works from outside its checkout: it builds in a temporary directory instead of leaving or overwriting a local logc file. Requires Go; Homebrew remains under construction.</p>
+            <p class="example-when">Inspect CLI syntax and embedded build identity. A custom non-default version label wins; otherwise logc reports its module version, a 12-character checkout revision (with -dirty when recorded), or dev if metadata is unavailable. No runtime Git, network or config access is needed. The source installer works outside its checkout and requires Go; Homebrew remains under construction.</p>
             <div class="mini-terminal">
-<pre><span class="prompt">$</span> logc version
-logc v0.2.0 (linux/amd64)
+<pre><span class="dim">Illustrative checkout revision; actual label/platform vary:</span>
+<span class="prompt">$</span> logc version
+logc dev-0123456789ab (linux/amd64)
 
 <span class="prompt">$</span> logc --help
 logc — one command for local logs

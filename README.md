@@ -79,13 +79,46 @@ The installer requires Go, builds that checkout in a temporary directory and
 installs to `$PREFIX/bin/logc` (`/usr/local/bin/logc` by default). It does not
 leave a build binary in the checkout or overwrite a caller-directory file named
 `logc`. A failed build leaves the installation destination untouched. Set
-`VERSION` to override the binary's version label; its default is `dev`. This is
+`VERSION` to override the binary's version label; its default `dev` enables
+automatic build-identity detection when metadata is available. This is
 a source-build installer, not a downloadable release or a Homebrew installation.
 
 On caught INT/TERM, it terminates and reaps its tracked direct child and removes
 its temporary build directory. It does not guarantee termination of subprocess
 descendants or cleanup after SIGKILL. Installation is not transactional: once
 copying starts, interruption or an installation error can affect the destination.
+
+### Check the installed build
+
+```bash
+logc version
+```
+
+The existing `version`, `--version` and `-version` commands report one line with
+the version label and operating system/architecture. The label is selected from:
+
+1. A nonempty, non-default version label injected at build time, such as
+   `VERSION=incident-build` with the source installer or Makefile.
+2. A valid embedded main-module version, including a Go pseudo-version from
+   `go install ...@latest`.
+3. An embedded checkout revision as `dev-<first 12 hex characters>`, with
+   `-dirty` when the build metadata says the checkout was modified.
+4. `dev` when usable identity metadata is unavailable.
+
+For example, illustrative checkout output is:
+
+```text
+logc dev-0123456789ab (linux/amd64)
+```
+
+`VERSION=dev` is the automatic-detection placeholder, not a forced override.
+Custom non-default labels retain priority. Some builds omit revision metadata,
+including builds with `-buildvcs=false` and some Go/worktree combinations; logc
+does not guess a revision. This reports embedded build identity, not a binary
+checksum or proof of a published release. Version commands do not read your
+configuration or logs and do not invoke Git or the network at runtime.
+Malformed module-version metadata is ignored in favor of the next available
+identity; custom build-time labels retain their existing literal behavior.
 
 ### Homebrew — working on it
 
