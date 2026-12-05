@@ -1726,3 +1726,20 @@ Next priorities: improve installation PATH guidance with verified Go install
 locations; investigate real toolchain cancellation behavior before any process
 supervision expansion; retain Homebrew/binary publication as unshipped work.
 The owner's pending UI design system requires a separate reconciliation review.
+
+Implementation `d00e030` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable CI jobs passed race tests, vet and builds:
+https://github.com/debugc-clis/logc/actions/runs/47502539801.
+The existing `Workers Builds: logc` check also passed. This confirms the checked
+source/build pipeline, not resolution of the public-domain certificate issue.
+
+Coordinator then installed the actual public source at commit `d00e030` through
+Go into isolated GOBIN/GOPATH. The binary reported
+`v0.0.0-20261205090646-d00e030b9628`, matching its embedded main-module version;
+unlike the baseline it no longer reported only dev. This is an end-to-end public
+source-module check, not a new release tag or Homebrew/binary publication.
+
+This documentation-only follow-up records the confirmed remote results. The
+owner's original dirty main checkout was deliberately not fast-forwarded; its
+tracked UI diff and three untracked design-system files remain byte-for-byte
+unchanged and require separate reconciliation before publication.
