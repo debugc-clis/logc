@@ -181,6 +181,10 @@
     .hero-install code{min-width:0;overflow:auto;white-space:nowrap;color:#f0e3ff;font:13px var(--mono)}
     .hero-install .copy{margin-left:auto}
     .hero-install-note{margin:7px 2px 0;color:#737c90;font:10px/1.5 var(--mono)}
+    .install-path-help{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-2);font:12px/1.5 var(--mono);text-decoration:underline;text-underline-offset:3px}
+    #goPathSetup{scroll-margin-top:80px}
+    .mini-terminal.path-terminal{flex:0 0 auto;min-height:0}
+    .example-when.path-setup-note{margin:12px 0}
     .trust{margin-top:18px;display:flex;gap:17px;flex-wrap:wrap;color:#7f899c;font:10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em}
     .trust span::before{content:"[+]";color:var(--green);margin-right:7px}
 
@@ -478,6 +482,7 @@
                   <button class="copy" type="button" onclick="copyInstall(this)">COPY</button>
                 </div>
                 <div class="hero-install-note">Requires Go 1.22+. Homebrew installation is still under construction.</div>
+                <a class="install-path-help" href="#goPathSetup">Go install PATH setup ↓</a>
               </div>
               <div class="hero-actions">
                 <a class="btn" href="#examples">Read the Docs</a>
@@ -791,7 +796,7 @@ Use Tab to complete commands and relevant flags.</span></pre>
 
           <article class="card example-card">
             <div class="example-label"><span class="badge">13</span><span><span class="example-syntax">logc help / version</span></span></div>
-            <p class="example-when">Inspect CLI syntax and embedded build identity. A custom non-default version label wins; otherwise logc reports its module version, a 12-character checkout revision (with -dirty when recorded), or dev if metadata is unavailable. No runtime Git, network or config access is needed. The source installer works outside its checkout and requires Go; Homebrew remains under construction.</p>
+            <p class="example-when">Inspect CLI syntax and embedded build identity. A custom non-default version label wins; otherwise logc reports its module version, a 12-character checkout revision (with -dirty when recorded), or dev if metadata is unavailable. No runtime Git, network or config access is needed. If go install succeeds but logc is not found, use the current-shell PATH setup below. Homebrew remains under construction.</p>
             <div class="mini-terminal">
 <pre><span class="dim">Illustrative checkout revision; actual label/platform vary:</span>
 <span class="prompt">$</span> logc version
@@ -809,6 +814,17 @@ USAGE
 <span class="dim">Install from a checkout (replace /path/to/logc):</span>
 <span class="prompt">$</span> PREFIX="$HOME/.local" sh /path/to/logc/scripts/install.sh
 <span class="prompt">$</span> export PATH="$HOME/.local/bin:$PATH"</pre>
+            </div>
+            <p class="example-when path-setup-note">After go install, run this in the same POSIX-compatible shell environment used for installation. It uses GOBIN, or the first reported GOPATH entry's bin directory, without changing shell profiles. Applies to the current shell session only.</p>
+            <div class="mini-terminal path-terminal">
+<pre id="goPathSetup">logc_bin=$(go env GOBIN)
+if [ -z "$logc_bin" ]; then
+    logc_gopath=$(go env GOPATH)
+    logc_bin="${logc_gopath%%:*}/bin"
+fi
+export PATH="$logc_bin:$PATH"
+command -v logc
+logc version</pre>
             </div>
           </article>
         </div>

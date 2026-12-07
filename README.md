@@ -48,6 +48,26 @@ Install directly with Go:
 go install github.com/debugc-clis/logc@latest
 ```
 
+On Linux or macOS, add Go's installation directory to `PATH` in the current
+shell, using the same Go environment that you used for `go install`:
+
+```sh
+logc_bin=$(go env GOBIN)
+if [ -z "$logc_bin" ]; then
+    logc_gopath=$(go env GOPATH)
+    logc_bin="${logc_gopath%%:*}/bin"
+fi
+export PATH="$logc_bin:$PATH"
+command -v logc
+logc version
+```
+
+This uses a configured `GOBIN`, or the first `GOPATH` entry's `bin` directory
+when `GOBIN` is empty (including Go's default `GOPATH`). Check the path printed
+by `command -v logc` before trusting the version output: it should point to the
+binary you just installed, not an older copy. This changes only the current
+shell; it does not edit your shell startup files or reinstall logc.
+
 Or build from a checkout:
 
 ```bash

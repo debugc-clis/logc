@@ -1743,3 +1743,43 @@ This documentation-only follow-up records the confirmed remote results. The
 owner's original dirty main checkout was deliberately not fast-forwarded; its
 tracked UI diff and three untracked design-system files remain byte-for-byte
 unchanged and require separate reconciliation before publication.
+
+## 2026-12-07 — Resolve Go-install PATH onboarding
+
+PM selected the incident-workstation setup gap: a successful Go installation
+can still leave `logc` undiscoverable by the shell. Reproduced this with a real
+public-module installation at `12c6ab4`: the installed binary reported its
+version by absolute path, while `command -v logc` failed. One bounded
+documentation deliverable was chosen instead of changing runtime log handling,
+adding an installer or automatically editing shell profiles.
+
+A delegated Staff Go engineer added matching, copyable README and landing-page
+instructions. They use configured GOBIN or the first Go-reported GOPATH entry's
+bin directory, preserve the existing PATH, then resolve the binary before
+printing its version. The hero links directly to the setup block. This changes
+only the current POSIX-compatible shell session; Homebrew remains unavailable.
+
+Executable regression tests read both actual documentation snippets and cover
+six scenarios each: spaced GOBIN, single/list/default GOPATH, stale executable
+precedence and literal shell metacharacters. They check exact lookup/version,
+query order, retained PATH and untouched configuration. Independent QA used
+real Go environment queries and a real temporary logc binary in sh, bash and
+dash: 15 checks passed, including profile sentinels and session isolation.
+Coordinator additionally performed three genuine pinned public-module installs
+with spaced GOBIN, a GOPATH list and default HOME/go; both documented snippets
+resolved the intended binary in all three environments.
+
+Desktop 1280x900 and mobile 390x844 browser checks passed in light and dark
+mode: no document-width overflow, a 44px hero help target and an unobscured
+80px anchor offset. The new terminal block was checked after removing inherited
+empty space. Existing unrelated UI redesign files were not included. Local
+uncached targeted race tests passed in 1.993s and full race tests in 42.307s;
+vet, a unique temporary build, formatting and diff checks also passed on
+macOS arm64/Go 1.22.2. Remote outcomes are recorded separately.
+Runtime discovery, follow, rotation and parsing code are unchanged.
+
+Next priorities: investigate actual toolchain cancellation before expanding
+process supervision; reconcile the owner's pending UI design system separately;
+publish and verify Homebrew only when ready. Public-domain certificate health
+remains separate from successful hosting builds: HTTPS verification still
+fails with curl exit 60; no production infrastructure was changed.
