@@ -1783,3 +1783,15 @@ process supervision; reconcile the owner's pending UI design system separately;
 publish and verify Homebrew only when ready. Public-domain certificate health
 remains separate from successful hosting builds: HTTPS verification still
 fails with curl exit 60; no production infrastructure was changed.
+
+Implementation `17b9db1` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable jobs passed race tests, vet and builds:
+https://github.com/debugc-clis/logc/actions/runs/47868308921.
+The existing `Workers Builds: logc` check also completed successfully. This
+does not confirm a healthy public custom-domain deployment: the verified HTTPS
+request to logc.com still failed because its certificate does not match the
+hostname. No certificate bypass or infrastructure changes were used.
+
+This documentation-only follow-up records confirmed remote results; its own
+post-push CI is a separate run. The original checkout's tracked UI changes and
+three untracked design-system files were compared byte-for-byte and preserved.
