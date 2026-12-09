@@ -1795,3 +1795,68 @@ hostname. No certificate bypass or infrastructure changes were used.
 This documentation-only follow-up records confirmed remote results; its own
 post-push CI is a separate run. The original checkout's tracked UI changes and
 three untracked design-system files were compared byte-for-byte and preserved.
+
+## 2026-12-09 — Verify cancellation with the native Go toolchain
+
+Origin/main was `ab979ac`; its four Linux/macOS and Go 1.22/stable jobs and
+existing Workers build check were green. No open PRs were found; issue #2
+still tracks unavailable Homebrew distribution. An exclusive iteration lock
+and detached worktree kept the owner's pending UI changes out of this run.
+
+PM ranked real-toolchain installer cancellation ahead of unverified source
+ranking changes and distribution publication. Earlier cancellation tests used
+a fake Go process. Coordinator reproduced the actual native-toolchain boundary
+with a cold GOCACHE and `GOFLAGS=-p=1`: signal only the installer during real
+compilation, observe exit 143 and the direct Go child gone, but an owned native
+compiler still running briefly. Independent QA also reproduced a compiler
+survivor after INT. Survival is timing-dependent, not a required test outcome.
+
+The bounded deliverable is regression coverage and accurate operator guidance,
+not a process-supervision rewrite. A Staff Go engineer added real-Go tests for
+INT/TERM crossed with absent/existing installation destinations. Each uses an
+offline tiny module, an isolated cold cache, real compiler-readiness polling,
+and a dedicated harness-owned process group for teardown. The retained test
+then pauses a confirmed owned native compiler and observes its stopped state
+before cancellation, preventing natural build completion from masking missing
+direct-child termination. This controlled pause is distinct from the separate
+unmodified native-toolchain baseline observation above. Assertions require
+130/143 exits, direct-child reaping before teardown, removal of installer-owned
+`logc.*` directories, no success message and unchanged destination/source/caller
+sentinels. Go-owned `go-build*` directories are not falsely treated as installer
+cleanup failures. Descendants are observed separately from the direct-child
+contract; no arbitrary user-process scanning or killing was added to logc.
+
+README and the landing utility card now explicitly state that signaling only
+the installer can leave native compiler descendants temporarily running, and
+distinguish build-phase destination safety from nontransactional installation.
+No runtime installer, log-reading or CLI behavior changed. Homebrew remains
+under construction. Safe cross-platform whole-tree supervision is still open;
+do not claim that this iteration fixes descendant cancellation.
+
+Coordinator successfully installed the actual checkout from an unrelated
+directory into a spaced temporary prefix, ran version/help and verified caller
+sentinels and installer workspace cleanup. Desktop 1280x900 and mobile 390x844
+light/dark browser checks passed: the new prose wraps, no page-width overflow,
+and fragment targets are valid. The owned preview server stopped; the last
+owned browser tab could not be closed by the browser API and was returned to
+about:blank with emulation cleared. Existing favicon 404 is unrelated.
+HTTPS verification for logc.com still fails with certificate hostname mismatch
+(curl 60); no TLS bypass or production infrastructure change was attempted.
+
+Independent QA caught an initial real-toolchain test false positive: without
+the child TERM, natural Go completion still met the five-second bound. The
+controlled compiler pause fixed that coverage gap. External-copy mutation
+checks now fail all four scenarios when direct-child termination is removed,
+and fail all four when workspace removal is removed. The unchanged test passed
+12 race-enabled scenarios; independent process inspection found no remaining
+members across all 20 harness-owned groups. This validates regression detection,
+not a new runtime cancellation guarantee.
+
+Final coordinator targeted installer race tests passed in 3.752s and the full
+uncached race suite in 44.939s, followed by vet, unique-path build, Go formatting,
+POSIX shell syntax and diff checks. These are local macOS arm64/Go 1.22.2
+results. Remote publication/CI outcomes are recorded separately below.
+Next priorities: design an ownership-safe,
+portable build-process cancellation strategy before changing the direct-child
+contract; reconcile the pending UI design system separately; retain Homebrew
+and release publication as unshipped work.

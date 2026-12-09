@@ -815,6 +815,7 @@ USAGE
 <span class="prompt">$</span> PREFIX="$HOME/.local" sh /path/to/logc/scripts/install.sh
 <span class="prompt">$</span> export PATH="$HOME/.local/bin:$PATH"</pre>
             </div>
+            <p class="example-when path-setup-note">Source-installer cancellation during the build preserves an existing installed binary. Caught INT/TERM stops and reaps the direct child and removes the installer's temporary build directory, but native Go compiler descendants can briefly continue when only the installer is signaled. This is not process-tree termination, SIGKILL cleanup or transactional installation.</p>
             <p class="example-when path-setup-note">After go install, run this in the same POSIX-compatible shell environment used for installation. It uses GOBIN, or the first reported GOPATH entry's bin directory, without changing shell profiles. Applies to the current shell session only.</p>
             <div class="mini-terminal path-terminal">
 <pre id="goPathSetup">logc_bin=$(go env GOBIN)

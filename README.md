@@ -104,9 +104,14 @@ automatic build-identity detection when metadata is available. This is
 a source-build installer, not a downloadable release or a Homebrew installation.
 
 On caught INT/TERM, it terminates and reaps its tracked direct child and removes
-its temporary build directory. It does not guarantee termination of subprocess
-descendants or cleanup after SIGKILL. Installation is not transactional: once
-copying starts, interruption or an installation error can affect the destination.
+its temporary build directory. During the build phase, cancellation leaves an
+existing installed binary unchanged and does not create a missing installation
+prefix. Sending a signal to the installer alone does not guarantee that all
+build work stops: native Go compiler descendants can briefly continue after
+the direct Go process exits. This is not just a limitation of custom wrappers.
+There is no process-tree termination or cleanup guarantee after SIGKILL.
+Installation is not transactional: once copying starts, interruption or an
+installation error can affect the destination.
 
 ### Check the installed build
 
