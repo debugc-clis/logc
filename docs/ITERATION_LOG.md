@@ -1860,3 +1860,15 @@ Next priorities: design an ownership-safe,
 portable build-process cancellation strategy before changing the direct-child
 contract; reconcile the pending UI design system separately; retain Homebrew
 and release publication as unshipped work.
+
+Implementation `8de3954` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable jobs passed race tests, vet and builds,
+including the real-toolchain cancellation tests:
+https://github.com/debugc-clis/logc/actions/runs/48267726687.
+The existing `Workers Builds: logc` check also passed. This remains build-check
+evidence, not proof that logc.com's custom-domain certificate is healthy.
+
+This documentation-only follow-up records the confirmed remote result; its
+own subsequent CI is a separate run. The owner's original tracked UI diff and
+three untracked design-system files were verified byte-for-byte unchanged;
+the dirty main checkout was deliberately not fast-forwarded.
