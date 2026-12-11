@@ -1932,3 +1932,14 @@ that hides ungrouped siblings when the newest file belongs to a configured
 group, then reconcile subcommand --help behavior with documented usage.
 Installer descendant supervision, Homebrew/releases and the owner's pending
 UI reconciliation remain separate work, not newly shipped features.
+
+Implementation `6678e0b` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable CI jobs passed race tests, vet and builds:
+https://github.com/debugc-clis/logc/actions/runs/48751343521.
+The existing `Workers Builds: logc` check also passed. This confirms the source
+and hosting build, not healthy HTTPS availability of the custom domain.
+
+This documentation-only follow-up records confirmed remote outcomes; its own
+post-push CI is a separate run. The original dirty main checkout was not
+fast-forwarded. Its tracked UI diff and three untracked design-system files
+remain byte-for-byte unchanged and require separate reconciliation.
