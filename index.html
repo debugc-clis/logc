@@ -631,7 +631,7 @@ $ tail -f app.log | grep ERROR</pre>
 
           <article class="card example-card">
             <div class="example-label"><span class="badge">03</span><span><span class="example-syntax">logc TARGET REGEX</span> — search a source</span></div>
-            <p class="example-when">Search active, rotated, or compressed logs in bounded batches. Source read failures preserve useful results and try other files, then exit 1. Detected stdout write failures abort the search immediately with exit 1 and do not start follow; partial JSON may end mid-block. A complete search, even with no matches, returns 0. Diagnostics go to stderr. This write-failure protection covers file searches, not every live output mode. With explicit <span class="mono">-m</span>, unresolved source selectors fail before search or follow.</p>
+            <p class="example-when">Search active, numbered, date-suffixed (app.log-20261210), and gzip-compressed rotations in bounded batches. An active-file target also finds matching archives beside it. Ordinary follow and <span class="mono">--current</span> skip automatic history discovery; explicitly named archives remain readable. For an archive-only directory or glob that fails resolution, name the archive directly. Recent windows still use modification and event times, not dates in filenames. Source read failures preserve useful results and try other files, then exit 1. Detected stdout write failures abort the search immediately with exit 1 and do not start follow; partial JSON may end mid-block. A complete search, even with no matches, returns 0. Diagnostics go to stderr. This write-failure protection covers file searches, not every live output mode. With explicit <span class="mono">-m</span>, unresolved source selectors fail before search or follow.</p>
             <div class="mini-terminal">
 <pre><span class="prompt">$</span> logc payment ERROR --since 30m -C 2
 
@@ -640,7 +640,7 @@ $ tail -f app.log | grep ERROR</pre>
 14:25:01 <span class="err">ERROR</span> upstream timeout request_id=9d2b1
 14:25:02 <span class="info">INFO</span> retrying attempt=1
 
-<span class="path">[app/payment] /srv/payment/log/app.log.1.gz</span> <span class="dim">[shown 14:25:02 · 1 match · logrotate]</span>
+<span class="path">[app/payment] /srv/payment/log/app.log-20261210.gz</span> <span class="dim">[shown 14:25:02 · 1 match · logrotate]</span>
 14:02:55 <span class="err">ERROR</span> settlement rejected code=42
 
 <span class="dim">Search two explicit sources with one expression:</span>

@@ -1872,3 +1872,63 @@ This documentation-only follow-up records the confirmed remote result; its
 own subsequent CI is a separate run. The owner's original tracked UI diff and
 three untracked design-system files were verified byte-for-byte unchanged;
 the dirty main checkout was deliberately not fast-forwarded.
+
+## 2026-12-11 — Include date-suffixed rotations in log searches
+
+### Selection and reproduction
+
+Origin/main was `235c5ed`; its four Linux/macOS Go 1.22/stable jobs and existing
+Workers build check were green. No PRs were open; issue #2 still tracks
+unavailable Homebrew distribution. An exclusive iteration lock and detached
+worktree preserve the owner's unrelated README/landing design-system work.
+
+PM selected a core incident-search defect rather than extending the previous
+installer work: errors stored only in `api.log-YYYYMMDD` and its gzip variant
+were silently omitted. Coordinator reproduced this with actual CLI searches
+against an active-file target, a directory and the default roots. A fixture
+containing numbered, date-suffixed plain and date-suffixed gzip errors returned
+only the numbered error before the fix (one match rather than three).
+
+### Change and boundaries
+
+The root cause was inconsistent filename recognition: historical classification
+and sibling expansion already recognized `.log-`, but `likelyLog` rejected
+those candidates. Staff engineering made a one-line recognition change,
+consistent with existing `.log.` handling. This does not parse filename dates,
+recognize arbitrary hyphenated files, require logrotate configuration, or alter
+time-window/filter/CLI syntax. Date-suffixed archives remain historical and
+are not automatically added as live sources by ordinary follow or --current.
+No log content is modified or extracted to disk.
+
+README and landing search examples now include date-suffixed plain/gzip
+rotations and distinguish filename dates from modification/event-time filters.
+The changed card was checked at 1280x900 and 390x844 in both light and dark:
+text and output wrap without page-width overflow, and fragment links resolve.
+The owned preview server stopped and the preview tab returned to about:blank
+with emulation cleared. The pre-existing favicon 404 is out of scope.
+Homebrew remains explicitly under construction. HTTPS verification still
+fails for logc.com with certificate hostname mismatch (curl 60); no TLS bypass
+or production-infrastructure change was attempted.
+
+Independent QA accepted the selected fix: its 39-case CLI matrix had 38 passes
+and one existing archive-only resolution limitation. Its five streaming smoke
+scenarios passed append, rename/create rotation, truncation, 3 MiB lines,
+applicable new-file discovery and clean SIGTERM cancellation. Archives did not
+leak into ordinary live streams. Reverting discovery through a Go overlay
+caused the expected eight CLI and ten discovery failures. The overlay also
+propagated into the CLI test's child build, avoiding a false mutation pass.
+Read-only fixture contents and metadata were preserved.
+
+QA also confirmed existing boundaries: explicit archives still read under
+--current, while archive-only directories/globs can fail the initial active-only
+resolution (numbered baseline archives fail the same way). README and landing
+copy now qualify both cases instead of promising an unrelated fix.
+
+Final coordinator targeted race tests passed in 1.722s and the full uncached
+race suite in 45.756s, then vet, unique-path build, Go formatting and diff checks
+passed on macOS arm64/Go 1.22.2. Remote results are recorded separately below.
+Next priorities from PM's isolated CLI probes: fix source listing
+that hides ungrouped siblings when the newest file belongs to a configured
+group, then reconcile subcommand --help behavior with documented usage.
+Installer descendant supervision, Homebrew/releases and the owner's pending
+UI reconciliation remain separate work, not newly shipped features.

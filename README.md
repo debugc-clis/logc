@@ -324,7 +324,16 @@ unchanged, but a token they leave unconsumed now fails the whole explicit search
 This is source-selector validation, not a guarantee that every source has logs.
 The implicit `logc api ERROR` form still works as before.
 
-Searches include active logs, rotated files such as `.1`, and gzip files such as `.2.gz`. By default, candidates are limited to recently modified files.
+Searches include active logs, numbered rotations such as `app.log.1`, and
+date-suffixed rotations such as `app.log-20261210` or `app.log-20261210.gz`.
+For an active-file target, these matching archives are also found beside that
+file. Gzip archives are read without extracting or modifying them. By default,
+candidates are limited to recently modified files; the date in the filename
+does not replace the modification-time or log-event-time filters. Use
+`--current` to skip automatic history discovery/expansion; an explicitly named
+archive is still read. Ordinary follow mode does not automatically add these
+archives as live sources. A directory or glob with only historical files can
+still fail initial source resolution; name the archive explicitly in that case.
 
 ```bash
 logc api ERROR --since 30m

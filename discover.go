@@ -41,7 +41,7 @@ func likelyLog(path string) bool {
 	if ext == ".log" || ext == ".out" || ext == ".err" || ext == ".txt" {
 		return true
 	}
-	if strings.Contains(base, ".log.") {
+	if strings.Contains(base, ".log.") || strings.Contains(base, ".log-") {
 		return true
 	}
 	switch base {
