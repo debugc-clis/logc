@@ -1943,3 +1943,67 @@ This documentation-only follow-up records confirmed remote outcomes; its own
 post-push CI is a separate run. The original dirty main checkout was not
 fast-forwarded. Its tracked UI diff and three untracked design-system files
 remain byte-for-byte unchanged and require separate reconciliation.
+
+## 2026-12-13 — Keep mixed log directories discoverable
+
+### PM scenario and compatibility decision
+
+Origin/main was `76a7c8c`; its four Linux/macOS Go 1.22/stable jobs passed.
+No PRs were open; issue #2 still tracks unavailable Homebrew distribution.
+An exclusive iteration lock and detached worktree preserve the owner's pending
+README/landing design-system edits and untracked assets.
+
+PM selected the previously reproduced source-listing defect: a directory
+containing grouped `api.log` and ungrouped `worker.log` disappears from `logc ls`
+when api is newer. Coordinator reproduced both orders with the actual CLI:
+api-newest showed only named groups; worker-newest showed a two-file automatic
+directory plus the one-file api group. Visibility depended on the first file
+in a recency-sorted directory bucket, not coverage of the whole directory.
+
+The bounded contract deliberately preserves overlapping directory views, not
+exclusive ownership buckets. Auto IDs already select directory scope and
+followers rescan that scope; partitioning just the list would misrepresent
+what users read. Mixed directories now remain visible if any discovered active
+candidate is ungrouped. The newest ungrouped candidate supplies the existing
+category/module/ID classification; FILES, LATEST and rotation metadata still
+describe all direct candidates, including grouped files. Fully group-covered
+directories stay suppressed, even when several groups jointly cover them.
+Named groups, per-file classification/filtering, directory follow scope and
+existing ID disambiguation remain unchanged. Counts across views are not a
+unique-file total, and summaries do not promise an exhaustive recursive stream
+snapshot. No new dependencies, flags or log writes are introduced.
+
+### Documentation and validation
+
+README and the landing source-inspection card explain the overlap explicitly
+and show an illustrative configured-root example with group and directory
+counts. Browser checks at 1280x900 and 390x844 passed in light and dark mode:
+the edited card wraps without page-width overflow and fragment targets resolve.
+The owned preview tab and server were closed. Existing favicon 404 is unrelated.
+Homebrew remains under construction. logc.com still fails HTTPS certificate
+hostname validation (curl 60); no TLS bypass or infrastructure changes were made.
+
+Staff retained regressions for ordering and lexical ties, all-covered and
+overlapping groups, exclusions, latest-ungrouped metadata and ID collisions.
+Binary-driven table/JSON/filter/where/search checks use temporary roots and
+current-relative timestamps; a fixed-time recent-search test hazard was caught
+during coordinator review and removed. A space-containing temporary-directory
+run also passed. Follow/search-follow/watch rescans preserve grouped sources
+and discover new files without introducing an ungrouped-only restriction.
+
+Independent QA passed 12 scenarios repeated 20 times, complete-directory
+rotation-status checks and nine real streaming scenarios across plain follow,
+search-follow and watch with no/app/web filters. Append, rename/create rotation,
+observable truncation, new grouped/ungrouped files and SIGINT cleanup passed.
+Related large-line and descriptor-cleanup regressions also passed. Go overlays
+restoring the original selector failed both the independent matrix and the
+retained CLI regression, including its child build; the candidate passed.
+
+Final coordinator uncached targeted race tests passed in 1.475s and full race
+tests in 45.302s, followed by vet, a unique-path build, Go formatting and diff
+checks on macOS arm64/Go 1.22.2. These are local results; remote publication,
+CI and hosting-build outcomes are recorded separately below.
+Next priorities: reconcile documented subcommand --help
+behavior, then define and fix archive-only directory/glob search resolution.
+Installer descendant supervision, Homebrew/releases and the owner's pending UI
+reconciliation remain separate work rather than shipped features.

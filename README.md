@@ -585,6 +585,29 @@ logc where :8080 --json
 - `logc ls` lists discoverable sources with category, module, recency, and logrotate metadata.
 - `logc where TARGET` explains matched paths and source resolution without following them.
 
+Automatic sources are **directory views**, not exclusive file-ownership groups.
+A mixed directory stays listed whenever it has an ungrouped active log, even
+if its newest file belongs to a configured group. Its `FILES` and `LATEST`
+cover all discovered active files directly in that directory, including grouped
+files. The newest ungrouped file supplies the automatic row's category/module;
+individual files keep their own classification. A fully group-covered
+directory needs no extra automatic row.
+
+For example, with `/srv` configured as a discovery root and group `api`
+(category `web`, module `api`) covering `/srv/payment/api.log`, an ungrouped
+`worker.log` in that directory produces both views:
+
+```text
+ID           CATEGORY MODULE  TYPE  FILES LOCATION
+app/payment  app      payment auto  2     /srv/payment
+api          web      api     group 1     /srv/payment/api.log
+```
+
+Do not sum `FILES` across rows as a unique-file total: these views overlap.
+Selecting `app/payment` retains directory scope, including its grouped files
+and newly discovered matching files; it is not an ungrouped-files-only target.
+Use the named group or a file path when you want a narrower scope.
+
 ## Common Options
 
 | Option | Purpose |

@@ -741,15 +741,20 @@ COUNT  FIRST     LAST      SOURCE                 ALERT
 
           <article class="card example-card">
             <div class="example-label"><span class="badge">09</span><span><span class="example-syntax">logc ls [FILTERS]</span> — inspect sources</span></div>
-            <p class="example-when">Use before an incident to see what logc discovered, how it classified each source, and whether logrotate manages it.</p>
+            <p class="example-when">Inspect discovered sources and logrotate coverage. Mixed directories stay visible if any active file is ungrouped, even when the newest file belongs to a group. Automatic rows are directory views: FILES and LATEST include grouped files too, so row counts can overlap. The newest ungrouped file supplies the automatic row's category/module; each file retains its own classification. Selecting that directory ID keeps directory scope, not just ungrouped files.</p>
             <div class="mini-terminal">
-<pre><span class="prompt">$</span> logc ls --category web
+<pre><span class="dim">Illustrative: /srv is a configured root; api is a web group.
+api covers api.log; worker.log is ungrouped.</span>
+<span class="prompt">$</span> logc ls
 
-ID          CATEGORY MODULE TYPE FILES LATEST ROTATE LOCATION
-web/nginx   web      nginx  auto 2     4s     yes    /var/log/nginx
-web/haproxy web      haproxy auto 3     2m     partial /var/log/haproxy
+ID          CATEGORY MODULE  TYPE  FILES LATEST ROTATE LOCATION
+app/payment app      payment auto  2     4s     -      /srv/payment
+api         web      api     group 1     4s     -      /srv/payment/api.log
 
-<span class="dim">ROTATE: yes · partial · -</span></pre>
+<span class="dim">Overlapping views: FILES is not a unique-file total.
+ROTATE: yes · partial · -</span>
+<span class="prompt">$</span> logc ls --category web
+<span class="dim">Filter rows by their source category; use where to inspect paths.</span></pre>
             </div>
           </article>
 

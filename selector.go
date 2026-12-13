@@ -294,6 +294,7 @@ func listSources(cfg Config) []sourceSummary {
 
 func listSourcesDetailed(cfg Config) ([]sourceSummary, []string) {
 	byDir := map[string]*sourceSummary{}
+	ungroupedByDir := map[string]bool{}
 	for name, pats := range cfg.Groups {
 		paths, _ := resolvePatternsWithHistory(pats, cfg.Excludes, false)
 		category := cfg.GroupCategories[name]
@@ -324,6 +325,12 @@ func listSourcesDetailed(cfg Config) ([]sourceSummary, []string) {
 			category, module := sourceMetadata(cfg, c.Path)
 			byDir[key] = &sourceSummary{ID: autoSourceID(cfg, category, dir), Name: name, Category: category, Module: module, Kind: "auto", Root: dir}
 		}
+		if !ungroupedByDir[dir] && groupNameForPath(cfg, c.Path) == "" {
+			category, module := sourceMetadata(cfg, c.Path)
+			byDir[key].ID = autoSourceID(cfg, category, dir)
+			byDir[key].Category, byDir[key].Module = category, module
+			ungroupedByDir[dir] = true
+		}
 		byDir[key].Paths = append(byDir[key].Paths, c.Path)
 		if c.ModTime.After(byDir[key].Latest) {
 			byDir[key].Latest = c.ModTime
@@ -336,7 +343,7 @@ func listSourcesDetailed(cfg Config) ([]sourceSummary, []string) {
 	}
 	for _, v := range byDir {
 		if v.Kind == "auto" {
-			if groupNameForPath(cfg, v.Paths[0]) != "" {
+			if !ungroupedByDir[v.Root] {
 				continue
 			}
 		}
