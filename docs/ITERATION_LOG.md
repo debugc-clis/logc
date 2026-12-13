@@ -2007,3 +2007,14 @@ Next priorities: reconcile documented subcommand --help
 behavior, then define and fix archive-only directory/glob search resolution.
 Installer descendant supervision, Homebrew/releases and the owner's pending UI
 reconciliation remain separate work rather than shipped features.
+
+Implementation `2386875` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable jobs passed race tests, vet and builds:
+https://github.com/debugc-clis/logc/actions/runs/49090896303.
+The existing `Workers Builds: logc` check also passed. This is source/hosting
+build evidence, not confirmation that logc.com's certificate mismatch is fixed.
+
+This documentation-only follow-up records confirmed remote results; its own
+CI is a separate run. The original dirty main checkout was not fast-forwarded;
+its tracked diff and three untracked design-system files remain byte-for-byte
+unchanged and were not included in this iteration's commits.
