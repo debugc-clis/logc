@@ -628,7 +628,22 @@ Use the named group or a file path when you want a narrower scope.
 | `-m REGEX`, `--match REGEX` | Provide the match expression explicitly |
 | `--exclude PATTERN` | Add a path exclusion for this run |
 
-Run `logc --help` or `logc COMMAND --help` for the authoritative option list.
+Run `logc --help` for the overview, or request command-specific usage:
+
+```bash
+logc ls --help
+logc where --help
+logc watch -h
+logc system --help
+```
+
+For `ls` (also `list`), `where`, `watch` and `system`, put `--help` or `-h`
+immediately after the command as its **only argument**. These forms exit 0 and
+write usage to stderr without loading configuration, scanning logs or starting
+external readers, even if the configuration is invalid. They leave stdout
+empty. Help-looking option values, trailing arguments and tokens after `--`
+keep their existing parsing rules; they are not this early-help form. Nested
+config-action help is not part of this interface.
 
 ## Configuration
 

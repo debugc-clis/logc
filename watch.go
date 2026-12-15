@@ -517,7 +517,27 @@ func (w *alertWatcher) run(ctx context.Context, out io.Writer, color, clear bool
 	}
 }
 
+const watchUsage = `logc: usage: logc watch REGEX [TARGET...] [OPTIONS]
+
+OPTIONS
+  --since DURATION    Include recent history before watching
+  -i, --ignore-case   Case-insensitive regex
+  -n, --lines N       Initial lines per file (built-in default 10)
+  --no-color         Disable colors
+  --category LIST    Filter sources by category
+  --module LIST      Filter configured source modules
+  --exclude GLOB     Exclude matching paths
+  --full             Do not truncate long rows
+  -m, --match REGEX  Explicit match regex; positionals are targets
+  -h, --help         Show this help (standalone only)
+
+--json and --all are not supported; use the terminal dashboard and --since.`
+
 func watchCommand(args []string) int {
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Fprintln(os.Stderr, watchUsage)
+		return 0
+	}
 	cfg, err := loadConfig()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "logc:", err)

@@ -816,10 +816,16 @@ USAGE
   logc TARGET REGEX
   ...
 
+<span class="dim">Command-specific usage; also works with invalid configuration:</span>
+<span class="prompt">$</span> logc ls --help
+<span class="prompt">$</span> logc watch -h
+<span class="prompt">$</span> logc system --help
+
 <span class="dim">Install from a checkout (replace /path/to/logc):</span>
 <span class="prompt">$</span> PREFIX="$HOME/.local" sh /path/to/logc/scripts/install.sh
 <span class="prompt">$</span> export PATH="$HOME/.local/bin:$PATH"</pre>
             </div>
+            <p class="example-when path-setup-note">For ls (or list), where, watch and system, use --help or -h as the command's only argument. Usage goes to stderr with exit 0 and empty stdout, without loading configuration, scanning logs or starting external readers. Help-looking option values and tokens after -- are not this early-help form; nested config-action help is not included.</p>
             <p class="example-when path-setup-note">Source-installer cancellation during the build preserves an existing installed binary. Caught INT/TERM stops and reaps the direct child and removes the installer's temporary build directory, but native Go compiler descendants can briefly continue when only the installer is signaled. This is not process-tree termination, SIGKILL cleanup or transactional installation.</p>
             <p class="example-when path-setup-note">After go install, run this in the same POSIX-compatible shell environment used for installation. It uses GOBIN, or the first reported GOPATH entry's bin directory, without changing shell profiles. Applies to the current shell session only.</p>
             <div class="mini-terminal path-terminal">

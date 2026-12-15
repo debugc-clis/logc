@@ -599,7 +599,13 @@ func configCommand(args []string) int {
 	}
 }
 
+const systemUsage = "logc: usage: logc system [REGEX] [--kernel] [--since DURATION | --all] [-n LINES] [-i] [-C N] [--dedup] [--json]"
+
 func systemCommand(args []string) int {
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Fprintln(os.Stderr, systemUsage)
+		return 0
+	}
 	cfg, err := loadConfig()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "logc:", err)
@@ -613,7 +619,7 @@ func systemCommand(args []string) int {
 			continue
 		}
 		if arg == "-h" || arg == "--help" || arg == "help" {
-			fmt.Fprintln(os.Stderr, "logc: usage: logc system [REGEX] [--kernel] [--since DURATION | --all] [-n LINES] [-i] [-C N] [--dedup] [--json]")
+			fmt.Fprintln(os.Stderr, systemUsage)
 			return 0
 		}
 		filteredArgs = append(filteredArgs, arg)
@@ -665,7 +671,13 @@ func systemCommandFailed(ctx context.Context, err error) bool {
 	return err != nil && (isSystemOutputError(err) || isFileOutputError(err) || isSearchOutputError(err) || ctx.Err() == nil)
 }
 
+const listUsage = "logc: usage: logc ls [--category LIST] [--module LIST] [--json]"
+
 func listCommand(args []string) int {
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Fprintln(os.Stderr, listUsage)
+		return 0
+	}
 	var categories, modules []string
 	jsonOutput := false
 	for index := 0; index < len(args); index++ {
@@ -674,7 +686,7 @@ func listCommand(args []string) int {
 			jsonOutput = true
 		case "--category", "--module":
 			if index+1 >= len(args) {
-				fmt.Fprintln(os.Stderr, "logc: usage: logc ls [--category LIST] [--module LIST] [--json]")
+				fmt.Fprintln(os.Stderr, listUsage)
 				return 2
 			}
 			value := args[index+1]
@@ -685,7 +697,7 @@ func listCommand(args []string) int {
 				modules = append(modules, value)
 			}
 		default:
-			fmt.Fprintln(os.Stderr, "logc: usage: logc ls [--category LIST] [--module LIST] [--json]")
+			fmt.Fprintln(os.Stderr, listUsage)
 			return 2
 		}
 	}
@@ -785,7 +797,13 @@ func formatAgeAt(timestamp, now time.Time) string {
 	}
 }
 
+const whereUsage = "logc: usage: logc where [--json] TARGET"
+
 func whereCommand(args []string) int {
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Fprintln(os.Stderr, whereUsage)
+		return 0
+	}
 	jsonOutput := false
 	var target string
 	for _, arg := range args {
@@ -793,14 +811,14 @@ func whereCommand(args []string) int {
 		case arg == "--json":
 			jsonOutput = true
 		case strings.HasPrefix(arg, "-") || target != "":
-			fmt.Fprintln(os.Stderr, "logc: usage: logc where [--json] TARGET")
+			fmt.Fprintln(os.Stderr, whereUsage)
 			return 2
 		default:
 			target = arg
 		}
 	}
 	if target == "" {
-		fmt.Fprintln(os.Stderr, "logc: usage: logc where [--json] TARGET")
+		fmt.Fprintln(os.Stderr, whereUsage)
 		return 2
 	}
 	cfg, err := loadConfig()

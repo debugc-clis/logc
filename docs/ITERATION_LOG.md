@@ -2018,3 +2018,68 @@ This documentation-only follow-up records confirmed remote results; its own
 CI is a separate run. The original dirty main checkout was not fast-forwarded;
 its tracked diff and three untracked design-system files remain byte-for-byte
 unchanged and were not included in this iteration's commits.
+
+## 2026-12-15 — Make command help usable without configuration
+
+### Selection and baseline
+
+Origin/main was `805fc86`; its four Linux/macOS Go 1.22/stable jobs passed.
+No PRs were open; issue #2 still tracks unavailable Homebrew distribution.
+An exclusive lock and detached worktree preserve the owner's unrelated tracked
+README/landing changes and three untracked design-system files.
+
+PM selected the documented `logc COMMAND --help` gap ahead of archive-only
+search resolution. Coordinator's actual binary probes found ls/where help
+returning 2; watch/system help returned 1 with malformed configuration instead
+of showing syntax. With missing configuration, watch printed the general root
+help rather than its own interface. Existing config/docker/completion canonical
+help already returned 0 without loading configuration and must stay unchanged.
+
+### Bounded contract
+
+For ls/list, where, watch and system, a remaining argument list containing
+exactly one `--help` or `-h` requests static command-specific usage, before
+configuration or operational setup. The supported form returns 0, writes to
+stderr and leaves stdout empty. This is not a global help-token scanner:
+option values, extra trailing arguments, existing parser-level help and `--`
+delimiter behavior retain their previous semantics. Bare help arguments,
+Docker forwarding, completion generation and nested config actions are not
+being redesigned. In particular, nested config-action help is not advertised.
+No dependencies, log writes or new operational options are introduced.
+
+README and the landing utility card now show the canonical forms and explicitly
+state the sole-argument boundary. Homebrew remains under construction.
+Browser launch was blocked by the occupied DevTools profile even with a fresh
+isolated context. No user browser was stopped or reconfigured; the temporary
+preview server stopped. Desktop/mobile/light/dark visual verification is not
+claimed for this prose-only update. Static markup/link/command checks and
+independent command/documentation review are recorded with final validation.
+logc.com still fails HTTPS hostname verification (curl 60); no TLS bypass or
+production-infrastructure change was attempted.
+
+Staff retained 80 configuration/help combinations plus invalid-option, literal
+regex/source-name and sole-argument boundary regressions. Watch help lists its
+effective options, distinguishes built-in defaults from config overrides and
+does not advertise unsupported JSON/all-history modes. Existing usage strings
+are reused for ordinary errors; completion files are unchanged.
+
+Independent QA passed 331 harness checks, including 219 baseline tail-argument
+comparisons, malicious-helper/empty-PATH checks, existing help/version interfaces
+and real temporary log commands. Four additional watch literal cases displayed
+the fixture event and exited under SIGINT. Original-main and original-watch Go
+overlays caused exactly eight and two expected retained-test failures; the
+combined overlay caused all ten. GOFLAGS propagated the overlay into the test's
+child build, and no mutation failure was a compile error. Closed stderr retained
+native SIGPIPE and closed stdout did not hang; this is not an indefinitely
+blocked-write cancellation guarantee. No external readers were invoked.
+
+Final coordinator uncached targeted race tests passed in 1.702s and full race
+tests in 50.284s, then vet, a unique-path build, Go formatting and diff checks
+passed on macOS arm64/Go 1.22.2. Static HTML checks passed duplicate IDs, fragment
+targets, current GitHub links, canonical examples and the Homebrew notice.
+Browser visual verification remains blocked as stated above. Remote CI/build
+and push outcomes are recorded separately below.
+Next priorities: define and fix archive-only directory/glob
+search resolution, then review config action/alias tail-argument validation
+separately. Installer descendants, Homebrew/releases and the pending UI design
+system remain unshipped or separate work rather than implicit promises.
