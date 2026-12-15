@@ -2083,3 +2083,14 @@ Next priorities: define and fix archive-only directory/glob
 search resolution, then review config action/alias tail-argument validation
 separately. Installer descendants, Homebrew/releases and the pending UI design
 system remain unshipped or separate work rather than implicit promises.
+
+Implementation `d1d28a1` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable jobs passed race tests, vet and builds:
+https://github.com/debugc-clis/logc/actions/runs/49556016806.
+The existing `Workers Builds: logc` check also passed. This does not establish
+healthy public custom-domain HTTPS or replace the blocked visual verification.
+
+This documentation-only follow-up records confirmed remote outcomes; its own
+post-push CI is a separate run. The original dirty main checkout was not
+fast-forwarded. Its tracked UI diff and three untracked design-system files
+remain byte-for-byte unchanged and were not published by this iteration.
