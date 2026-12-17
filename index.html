@@ -631,7 +631,7 @@ $ tail -f app.log | grep ERROR</pre>
 
           <article class="card example-card">
             <div class="example-label"><span class="badge">03</span><span><span class="example-syntax">logc TARGET REGEX</span> — search a source</span></div>
-            <p class="example-when">Search active, numbered, date-suffixed (app.log-20261210), and gzip-compressed rotations in bounded batches. An active-file target also finds matching archives beside it. Ordinary follow and <span class="mono">--current</span> skip automatic history discovery; explicitly named archives remain readable. For an archive-only directory or glob that fails resolution, name the archive directly. Recent windows still use modification and event times, not dates in filenames. Source read failures preserve useful results and try other files, then exit 1. Detected stdout write failures abort the search immediately with exit 1 and do not start follow; partial JSON may end mid-block. A complete search, even with no matches, returns 0. Diagnostics go to stderr. This write-failure protection covers file searches, not every live output mode. With explicit <span class="mono">-m</span>, unresolved source selectors fail before search or follow.</p>
+            <p class="example-when">Search active, numbered, date-suffixed (app.log-20261210), and gzip-compressed rotations in bounded batches. Directories and quoted globs can contain only archives: a regex or --since query does not require an active file. An active-file target also finds matching archives beside it. Ordinary follow and <span class="mono">--current</span> skip automatic history discovery; explicitly named archives remain readable. Recent windows still use modification and event times, not dates in filenames. Source read failures preserve useful results and try other files, then exit 1. Detected stdout write failures abort the search immediately with exit 1 and do not start follow; partial JSON may end mid-block. A complete search, even with no matches, returns 0. Diagnostics go to stderr. This write-failure protection covers file searches, not every live output mode. With explicit <span class="mono">-m</span>, unresolved source selectors fail before search or follow.</p>
             <div class="mini-terminal">
 <pre><span class="prompt">$</span> logc payment ERROR --since 30m -C 2
 
@@ -667,7 +667,7 @@ $ tail -f app.log | grep ERROR</pre>
 
           <article class="card example-card" id="search-follow">
             <div class="example-label"><span class="badge">05</span><span><span class="example-syntax">logc TARGET REGEX -f</span> — search, then follow</span></div>
-            <p class="example-when">Search history, then follow new matching events and discover new active files in the selected directory, glob, or group. If the initial search has a read failure, logc exits 1 before following. To deliberately skip damaged archives, retry an active source with <span class="mono">--current -f</span>.</p>
+            <p class="example-when">Search history, then follow new matching events. After a successful archive-only search, directory or discovery-capable glob/group scopes can wait for active files; Ctrl+C stops waiting. New files attach at their current end on a rescan, then subsequent matching appends appear. Explicit archives and history-only globs such as *.gz do not become live sources. If the initial search has a read failure, logc exits 1 before following. To deliberately skip damaged archives, retry an active source with <span class="mono">--current -f</span>.</p>
             <div class="mini-terminal">
 <pre><span class="prompt">$</span> logc api 'timeout|reset' --since 30m -f
 
@@ -681,7 +681,7 @@ $ tail -f app.log | grep ERROR</pre>
 
 <span class="dim">Follow a directory as deployments create new log filenames:</span>
 <span class="prompt">$</span> logc /srv/api/log ERROR --since 30m -f
-<span class="dim">Requires an active file at startup. New active files join on rescan;
+<span class="dim">After an archive-only search, waits for active files on rescan;
 subsequent matching lines are streamed. Archives stay search-only.</span>
 </pre>
             </div>

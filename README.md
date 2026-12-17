@@ -332,14 +332,32 @@ candidates are limited to recently modified files; the date in the filename
 does not replace the modification-time or log-event-time filters. Use
 `--current` to skip automatic history discovery/expansion; an explicitly named
 archive is still read. Ordinary follow mode does not automatically add these
-archives as live sources. A directory or glob with only historical files can
-still fail initial source resolution; name the archive explicitly in that case.
+archives as live sources. A directory or quoted glob can contain only archives:
+an active file is no longer required to search that source with an expression
+or a `--since` window.
 
 ```bash
 logc api ERROR --since 30m
 logc api ERROR --since 2026-08-08T13:00:00Z
 logc api ERROR --all
 ```
+
+For example, after rotation has temporarily left only archived files:
+
+```bash
+logc /srv/payment/log ERROR --since 30m
+logc '/srv/payment/log/*.log*' -m ERROR --all
+logc /srv/payment/log ERROR --since 30m -f
+```
+
+After a successful historical search, `-f` can wait for active files when the
+target retains directory or discovery-capable glob/group scope. New matching
+active files join on a rescan; existing search-follow behavior attaches them
+at their current end, then prints subsequent matching appends. Archives never
+become live sources. A lone explicit archive or a history-only glob such as
+`*.gz` has no active discovery scope and still exits when nothing active can
+be followed. Ctrl+C stops waiting. This does not enable no-query archive follow
+or bypass `--current`, search read failures, or invalid selectors.
 
 Relative `--since` windows must be positive and representable (at least 1 ns and
 less than roughly 292 years). Fractional days and weeks work: `0.5d` means
@@ -455,7 +473,7 @@ logc /srv/api/log ERROR --since 30m -f
 logc '/srv/api/log/*.log' ERROR --since 30m -f
 ```
 
-Directory, glob, and configured-group targets keep their original selectors during follow. New matching active files join on a rescan (`scan_interval=5s` by default), and subsequent matching lines appear in the stream. Rotated and gzip logs are searched for initial context but are not added as live sources. At least one active file must exist when follow starts. An explicit target such as `/srv/api/log/app.log` follows only that file and its replacement, not other filenames in the directory.
+Directory, glob, and configured-group targets keep their original selectors during follow. New matching active files join on a rescan (`scan_interval=5s` by default), and subsequent matching lines appear in the stream. Rotated and gzip logs are searched for initial context but are not added as live sources. After a successful archive-only search, discovery-capable scopes wait for an active file instead of exiting. An explicit target such as `/srv/api/log/app.log` follows only that file and its replacement, not other filenames in the directory.
 
 ### 4. Watch live alerts
 

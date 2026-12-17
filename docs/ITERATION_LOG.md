@@ -2094,3 +2094,71 @@ This documentation-only follow-up records confirmed remote outcomes; its own
 post-push CI is a separate run. The original dirty main checkout was not
 fast-forwarded. Its tracked UI diff and three untracked design-system files
 remain byte-for-byte unchanged and were not published by this iteration.
+
+## 2026-12-17 — Search archives before active logs reappear
+
+### PM scenario and reproduction
+
+Origin/main was `475b73f`; its four Linux/macOS Go 1.22/stable jobs were green.
+No PRs were open; issue #2 still tracks unshipped Homebrew distribution. An
+exclusive lock and detached worktree preserve the owner's unrelated tracked
+README/landing edits and three untracked design-system files.
+
+PM selected the rotation/deployment gap where a directory contains only
+archives and its replacement active file does not yet exist. Coordinator
+reproduced exit 1 / `no log files matched` with actual directory positional-regex
+and quoted-glob explicit-match searches. The same fixtures contained numbered
+plain and date-suffixed gzip errors. Existing named-group ERROR searches already
+worked through the second history pass and are not advertised as newly added.
+
+### Implemented scope and boundaries
+
+Staff added a bounded history-aware retry only after initial active resolution
+fails, unless --current is set, and accepts it only for a real search expression
+or parsed nonzero --since. The existing final history pass still applies the
+chosen recent/all/time window. Plain no-query directory/glob follow, excludes,
+root guards, explicit-source validation and supported archive formats retain
+their previous rules. Follower/reader/watch code is unchanged.
+
+After a successful historical search, -f waits if its normalized selectors
+retain directory or eligible glob discovery scope, including existing groups
+and default roots with that scope. Signal handling is installed before the
+waiting diagnostic, so immediate cancellation is handled normally. Explicit
+archives and historical-only globs still exit without widening to default
+discovery. Newly discovered active files attach at their current end; subsequent
+matching appends are streamed. Initial-content backfill is not a new guarantee.
+Archive appends never join the live stream. Search read/write failures still
+prevent follow/waiting rather than silently skipping the failed search.
+
+Readonly fixtures and real CLI regressions cover numbered/dateext plain/gzip,
+recent and all-history records, time-only directory/glob queries, bad regexes,
+filters, root rejection, read failures and cancellation. Deterministic rescan
+tests cover subsequent new-active-file events without relying on startup sleeps.
+Named-group time-only/no-query ambiguity remains an explicit existing gap,
+not hidden by claiming all search modes passed. Archive-only watch bootstrap,
+where/ls inspection and plain no-query archive follow remain outside this fix.
+
+### Verification
+
+Independent QA passed 36 of 37 CLI cases; the one known baseline group time-only
+ambiguity is retained. Eight streaming cases from archive-only/existing-active
+starts passed append, rotation, truncation, discovery, 200 KB lines and clean
+cancellation. Four waiting-handshake cases exited 0 under immediate SIGINT.
+An original-main Go overlay propagated through the child build and failed on
+the expected old resolution behavior, not on a compile failure.
+
+Coordinator final uncached targeted race tests passed in 1.575s and full race
+tests in 49.870s; vet, unique-path build, Go formatting and diff checks passed
+on macOS arm64/Go 1.22.2. These local results are distinct from remote CI.
+README and landing search/follow sections and examples now state the new scope;
+stale active-at-startup requirements were removed. Desktop 1280x900 and mobile
+390x844 light/dark browser checks passed with no page-width overflow and valid
+fragment targets. Final preview text was rechecked after correcting the stale
+terminal note. Only the owned tab/server were closed; favicon 404 is unrelated.
+Homebrew remains under construction. logc.com still fails HTTPS hostname
+verification (curl 60); no TLS bypass or production-infrastructure changes.
+
+Next priorities: fix named-group time-only ambiguity with explicit compatibility
+tests, then config action/alias tail validation. Watch archive bootstrap,
+installer descendant supervision, distribution and the pending UI design
+system remain separate work. Publication/remote checks are recorded below.

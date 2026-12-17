@@ -301,6 +301,11 @@ func realMain() int {
 	// First resolve only active logs so ordinary `logc api` never pulls rotated/.gz files.
 	filters := sourceFilter{categories: opts.Categories, modules: opts.Modules}
 	resolved, queryPattern, err := interpretPositionals(cfg, opts.Positionals, opts.Match, false, since, filters)
+	if err != nil && !opts.CurrentOnly {
+		if retryResolved, retryQuery, retryErr := interpretPositionals(cfg, opts.Positionals, opts.Match, true, since, filters); retryErr == nil && (retryQuery != "" || !since.IsZero()) {
+			resolved, queryPattern, err = retryResolved, retryQuery, nil
+		}
+	}
 	if err != nil {
 		out.errorf("%v", err)
 		return 1
@@ -382,13 +387,16 @@ func realMain() int {
 			return 0
 		}
 		activePaths := nonHistorical(paths)
-		if len(activePaths) == 0 {
+		f := newSearchFollower(cfg, resolved, activePaths, excludes, out, q)
+		if len(activePaths) == 0 && !hasPersistentSearchPatterns(f.patterns) {
 			out.infof("no active log files to follow")
 			return 0
 		}
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
-		f := newSearchFollower(cfg, resolved, activePaths, excludes, out, q)
+		if len(activePaths) == 0 {
+			out.infof("waiting for active log files...")
+		}
 		f.categories, f.modules = opts.Categories, opts.Modules
 		if err := f.run(ctx); err != nil {
 			out.errorf("%v", err)
@@ -444,6 +452,18 @@ func newSearchFollower(cfg Config, resolved ResolvedTarget, activePaths, exclude
 	f := newFollower(cfg, patterns, excludes, out, q, true)
 	f.defaultDiscovery = resolved.DefaultDiscovery
 	return f
+}
+
+func hasPersistentSearchPatterns(patterns []string) bool {
+	for _, pattern := range patterns {
+		if info, err := os.Stat(expandHome(pattern)); err == nil && info.IsDir() {
+			return true
+		}
+		if hasMeta(pattern) && !historicalLog(pattern) {
+			return true
+		}
+	}
+	return false
 }
 
 func interpretPositionals(cfg Config, pos []string, explicitMatch string, includeHistory bool, cutoff time.Time, filters ...sourceFilter) (ResolvedTarget, string, error) {
