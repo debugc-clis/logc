@@ -2175,3 +2175,15 @@ Next priorities: fix named-group time-only ambiguity with explicit compatibility
 tests, then config action/alias tail validation. Watch archive bootstrap,
 installer descendant supervision, distribution and the pending UI design
 system remain separate work. Publication/remote checks are recorded below.
+
+Implementation `34c7df3` and compatibility correction `4087262` were normally
+pushed to origin/main. Both passed all four Ubuntu/macOS Intel and Go
+1.22/stable jobs. The final implementation's race/vet/build CI is confirmed at:
+https://github.com/debugc-clis/logc/actions/runs/50018440856.
+The existing `Workers Builds: logc` check also passed for the final correction.
+This is build evidence, not confirmation of healthy custom-domain HTTPS.
+
+This documentation-only follow-up records the confirmed remote result; its own
+CI is a separate run. The original dirty checkout was not fast-forwarded. Its
+tracked UI diff and three untracked design-system files were compared
+byte-for-byte and remain unchanged, outside all iteration commits.
