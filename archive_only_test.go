@@ -125,6 +125,12 @@ func TestArchiveOnlyCLI(t *testing.T) {
 			}
 		})
 	}
+	for _, args := range [][]string{{"service", "-f"}, {"service", "--all", "-f"}} {
+		code, _, diagnostics := runArchiveOnlyCLI(t, binary, config, args...)
+		if code != 0 || !strings.Contains(diagnostics, "no active log files to follow") {
+			t.Fatalf("bare group args=%v code=%d stderr=%q", args, code, diagnostics)
+		}
+	}
 	for _, target := range []string{filepath.Join(directory, paths[0]), filepath.Join(directory, "*.gz"), filepath.Join(directory, "*.log.*"), filepath.Join(directory, "*.log-*")} {
 		code, _, diagnostics := runArchiveOnlyCLI(t, binary, config, target, "ERROR", "-f")
 		if code != 0 || !strings.Contains(diagnostics, "no active log files to follow") {

@@ -388,9 +388,15 @@ func realMain() int {
 		}
 		activePaths := nonHistorical(paths)
 		f := newSearchFollower(cfg, resolved, activePaths, excludes, out, q)
-		if len(activePaths) == 0 && !hasPersistentSearchPatterns(f.patterns) {
-			out.infof("no active log files to follow")
-			return 0
+		if len(activePaths) == 0 {
+			bareGroup := false
+			if len(opts.Positionals) == 1 && opts.Match == "" && opts.SinceRaw == "" && !looksLikeSearchExpression(opts.Positionals[0]) {
+				_, bareGroup = cfg.Groups[opts.Positionals[0]]
+			}
+			if bareGroup || !hasPersistentSearchPatterns(f.patterns) {
+				out.infof("no active log files to follow")
+				return 0
+			}
 		}
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()

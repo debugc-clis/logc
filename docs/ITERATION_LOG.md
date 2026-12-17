@@ -2158,6 +2158,19 @@ terminal note. Only the owned tab/server were closed; favicon 404 is unrelated.
 Homebrew remains under construction. logc.com still fails HTTPS hostname
 verification (curl 60); no TLS bypass or production-infrastructure changes.
 
+Further baseline comparison after the initial `34c7df3` push caught an unintended
+waiting change: a bare configured-group target with -f was being treated as a
+query by existing ambiguous parsing, so it newly waited instead of preserving
+its old no-active exit. A narrow guard now prevents that new waiting behavior
+without rewriting group parsing. Explicit expressions, explicit time windows,
+and genuine default searches (including ERROR even if a same-named group exists)
+still wait. Two retained CLI regressions cover bare group -f and --all -f.
+Independent focused QA passed 16 isolated cases and proved each retained case
+fails against the initial commit through a child-build-propagated overlay.
+Waiting processes were cleaned up and archive hashes were unchanged. Final
+post-correction coordinator targeted/full race tests passed in 1.956s/50.809s,
+then vet, a unique-path build, formatting and diff checks passed again.
+
 Next priorities: fix named-group time-only ambiguity with explicit compatibility
 tests, then config action/alias tail validation. Watch archive bootstrap,
 installer descendant supervision, distribution and the pending UI design
