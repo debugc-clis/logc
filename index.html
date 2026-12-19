@@ -644,7 +644,13 @@ $ tail -f app.log | grep ERROR</pre>
 14:02:55 <span class="err">ERROR</span> settlement rejected code=42
 
 <span class="dim">Search two explicit sources with one expression:</span>
-<span class="prompt">$</span> logc /srv/api/app.log /srv/worker/worker.log -m ERROR --since 30m</pre>
+<span class="prompt">$</span> logc /srv/api/app.log /srv/worker/worker.log -m ERROR --since 30m
+
+<span class="dim">Configured payment group: show all levels in the time window.</span>
+<span class="prompt">$</span> logc payment --since 30m
+<span class="dim">Includes INFO and ERROR even when their text lacks the group name.
+Works with matching archives too; --current keeps active files only.
+Search-looking names (ERROR, WARN, regex) keep default-search priority.</span></pre>
             </div>
           </article>
 

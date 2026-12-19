@@ -2187,3 +2187,76 @@ This documentation-only follow-up records the confirmed remote result; its own
 CI is a separate run. The original dirty checkout was not fast-forwarded. Its
 tracked UI diff and three untracked design-system files were compared
 byte-for-byte and remain unchanged, outside all iteration commits.
+
+## 2026-12-19 — Honor time-only queries on configured groups
+
+### PM scenario and baseline
+
+Origin/main was `769fd72`; its four Linux/macOS Go 1.22/stable jobs were green.
+No PRs were open; issue #2 still tracks unavailable Homebrew distribution.
+An exclusive lock and detached worktree preserve the owner's unrelated
+README/landing edits and three untracked design-system files.
+
+PM selected the remaining group-time-query gap before config tail-argument
+validation. Coordinator reproduced the real CLI defect: an archive-only
+`service --since 1h` returned `0 matching lines`, while the same directory and
+window printed its INFO and ERROR rows. Neither row contained the group name.
+An active-only resolution failure had turned the group token into a default
+search expression, which survived the later successful history resolution.
+
+### Bounded implementation
+
+Staff added a direct-resolution branch only for a single known configured
+group, a parsed nonzero time window, no explicit expression and a name that is
+not already search-looking. It resolves the actual group with history unless
+--current is set and leaves the expression empty. Both heuristic fallback and
+later positional reinterpretation are bypassed; missing/excluded group paths
+fail instead of leaking into default-root search. This does not rewrite the
+general positional parser or infer archive siblings for missing active files.
+
+Explicit expressions, unknown bare-word fallback, standalone ERROR/WARN/regex
+priority (including same-named groups), ordinary active-group following and
+the prior bare-group -f / --all -f no-active exit remain unchanged. The group
+--all-only ambiguity is deliberately not fixed here. No follower, reader,
+selector, watch or configuration-format changes or dependencies were added.
+
+Retained CLI tests compare semantic event rows rather than rendering clocks,
+use wide relative windows rather than one-second timing boundaries, and test
+active/archive-only/mixed groups outside default roots. They check INFO and
+ERROR inclusion, old event and mtime exclusion, --current, excludes, filters,
+failed source resolution, search-looking collisions and explicit matching.
+The existing archive-only time-only group regression is now enabled; only the
+unrelated all-without-query skip remains. Follow coverage waits for actual
+output from newly discovered active files and verifies that subsequent old-
+timestamp appends retain the existing live-stream behavior. Fixture rescan/
+flush intervals keep this bounded without a fixed startup sleep.
+
+README and the landing search card show `logc payment --since 30m`, explain that
+the group name is not an implicit regex and retain search-looking-name priority.
+Desktop 1280x900 and mobile 390x844 light/dark browser checks passed with no
+document-width overflow and valid fragment targets. Only the owned preview
+tab/server were closed; the pre-existing favicon 404 is unrelated. Homebrew
+remains under construction. logc.com still fails HTTPS certificate hostname
+verification (curl 60); no TLS bypass or infrastructure changes were made.
+
+Independent QA accepted the patch after 17 isolated CLI cases plus live follow
+lifecycle checks. Group sources outside the default roots did not leak default
+or other-group markers. Current-only, missing/excluded group, damaged gzip,
+conflicting windows, aliases/search-looking group names, explicit match and
+the retained bare-group behavior passed. Live checks covered archive replay,
+waiting, discovery, no initial-content backfill, subsequent old-timestamp events,
+rotation, truncation and SIGINT exit 0. Latest follow regressions passed three
+consecutive runs. An original-main overlay propagated to child builds and failed
+on time-only output, excluded-source fallback and follow assertions; this was
+not a compile failure, and the formerly skipped time-only case is now active.
+
+Final coordinator uncached targeted race tests passed in 2.530s and the full
+race suite in 47.188s, followed by vet, unique-path build, Go formatting and diff
+checks on macOS arm64/Go 1.22.2. Static HTML checks passed IDs, fragment targets,
+project links, the new command and the Homebrew notice. These local results and
+browser checks are separate from remote CI and confirmed live deployment.
+Publication/remote results are recorded below after the normal push.
+Next priorities: config action/alias tail-argument validation, then separately
+scope archive-only watch bootstrap and the remaining group --all ambiguity.
+Distribution, installer descendants and the pending UI design system remain
+separate unshipped work rather than new promises.

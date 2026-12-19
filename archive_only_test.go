@@ -57,7 +57,7 @@ func TestArchiveOnlyCLI(t *testing.T) {
 			{name: "all without query", flags: []string{"--all"}, code: 1, diagnostic: "no log files matched"},
 		} {
 			t.Run(target+"/"+test.name, func(t *testing.T) {
-				if target == "service" && (test.name == "time only" || test.name == "all without query") {
+				if target == "service" && test.name == "all without query" {
 					t.Skip("named-group ambiguity is existing behavior outside this fix")
 				}
 				code, output, diagnostics := runArchiveOnlyCLI(t, binary, config, append([]string{target}, test.flags...)...)

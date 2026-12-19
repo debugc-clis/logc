@@ -342,6 +342,23 @@ logc api ERROR --since 2026-08-08T13:00:00Z
 logc api ERROR --all
 ```
 
+For a single configured group, a time window without an expression means
+**show all time-eligible lines from that group**, not search for its name:
+
+```bash
+logc payment --since 30m
+```
+
+This includes INFO as well as ERROR rows whose text does not contain `payment`,
+even when only matching archives remain. The group's patterns must actually
+match those files. `--current` keeps the query active-only; if this configured
+group's paths are missing or fully excluded, resolution fails instead of
+silently searching the default roots. A command such as
+`logc payment ERROR --since 30m` still filters normally.
+Standalone search-looking tokens such as `ERROR`, `WARN` or a regex keep their
+default-search precedence, even if a configured group has the same name.
+Unconfigured bare words retain their normal default-search fallback.
+
 For example, after rotation has temporarily left only archived files:
 
 ```bash
