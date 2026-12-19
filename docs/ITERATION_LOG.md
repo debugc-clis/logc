@@ -2260,3 +2260,14 @@ Next priorities: config action/alias tail-argument validation, then separately
 scope archive-only watch bootstrap and the remaining group --all ambiguity.
 Distribution, installer descendants and the pending UI design system remain
 separate unshipped work rather than new promises.
+
+Implementation `04b891e` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable jobs passed race tests, vet and builds:
+https://github.com/debugc-clis/logc/actions/runs/50515660833.
+The existing `Workers Builds: logc` check also passed. This confirms source and
+hosting-build checks, not healthy HTTPS on the public custom domain.
+
+This documentation-only follow-up records confirmed remote outcomes; its own
+CI is a separate run. The original dirty checkout was not fast-forwarded. Its
+tracked UI diff and three untracked design-system files were verified
+byte-for-byte unchanged and were not included in the published changes.
