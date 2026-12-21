@@ -2325,3 +2325,14 @@ Next priorities: define bare-group `--all` semantics separately, then scope
 archive-only watch bootstrap with bounded lifecycle regressions. Homebrew and
 tagged binaries remain planned, and the owner's UI design-system work remains
 unpublished rather than included in this narrowly scoped config fix.
+
+Implementation `8dff2fd` was normally pushed to origin/main. All four Ubuntu
+and macOS Intel / Go 1.22 and stable jobs passed race tests, vet and builds:
+https://github.com/debugc-clis/logc/actions/runs/50854348935.
+The existing `Workers Builds: logc` check also passed. This confirms CI and the
+hosting build, not healthy public-domain HTTPS; the hostname mismatch remains.
+
+This documentation-only follow-up records those confirmed remote outcomes;
+its own CI is separate. The original checkout's tracked UI diff and three
+untracked design-system files remained byte-for-byte unchanged, were not
+published, and the original checkout was not fast-forwarded.
