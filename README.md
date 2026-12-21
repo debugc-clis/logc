@@ -682,7 +682,7 @@ config-action help is not part of this interface.
 
 ## Configuration
 
-The user configuration file is `~/.logc.conf`.
+The user configuration file is `~/.logc.conf`; set `LOGC_CONFIG` to use another path.
 
 Create a starter configuration:
 
@@ -695,6 +695,22 @@ Print the effective merged configuration:
 ```bash
 logc config show
 ```
+
+| Command | Purpose |
+| --- | --- |
+| `logc config` or `logc config path` | Print the config path without reading the file. |
+| `logc config show` | Print the effective defaults plus user settings; a missing file uses defaults. |
+| `logc config init` | Create a starter file; refuse to overwrite an existing file. |
+| `logc config init --force` | Replace the file with starter settings (discards custom settings). |
+| `logc config --help` | Print config usage without reading the file; `-h` and `help` also work. |
+
+`init-config` and `show-config` remain aliases for `config init` and `config show`.
+Only `init` accepts an option: a single `--force`. Other actions and config help
+accept no trailing arguments. For example, `logc config show --force` and
+`logc show-config extra` exit **2**, print usage to stderr, and emit no stdout,
+before reading or writing the config. Nested `logc config show --help` is also
+a usage error; use `logc config --help` instead. A valid `config show` invocation
+with a malformed file still exits **1** and reports the configuration error.
 
 ### Minimal example
 

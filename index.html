@@ -792,6 +792,7 @@ path=/var/log/mysql/*.log
 
 <span class="dim">Also available: config init · config path</span></pre>
             </div>
+            <p class="example-when">Set <span class="mono">LOGC_CONFIG</span> to use another config file. <span class="mono">config path</span> and <span class="mono">config --help</span> work without reading it. Only <span class="mono">config init</span> accepts an option: a single <span class="mono">--force</span> to replace existing settings. Other actions accept no extra arguments: <span class="mono">logc config show --force</span> exits 2 with usage on stderr and no stdout, before accessing the config. Use <span class="mono">logc config --help</span>, not nested action help. The legacy <span class="mono">init-config</span> and <span class="mono">show-config</span> aliases follow the same rules.</p>
           </article>
 
           <article class="card example-card">

@@ -2271,3 +2271,57 @@ This documentation-only follow-up records confirmed remote outcomes; its own
 CI is a separate run. The original dirty checkout was not fast-forwarded. Its
 tracked UI diff and three untracked design-system files were verified
 byte-for-byte unchanged and were not included in the published changes.
+
+## 2026-12-21 — Reject invalid config arguments before config access
+
+The coordinator inspected the dirty checkout, fetched origin/main (`67209ff`),
+and checked recent commits, roadmap, issues, PRs and prior results. The previous
+documentation commit's four Go CI jobs and Workers build passed. The only open
+issue remains Homebrew distribution; no open PRs were returned. Work used a
+locked, isolated detached worktree and preserved the owner's pending UI files.
+
+A delegated PM selected predictable config-command validation over the separate
+bare-group `--all` ambiguity and archive-only watch bootstrap. During incident
+setup, a typo such as `logc config show --force` must not silently succeed or
+load a broken config before reporting the syntax error. Baseline reproduction
+returned 0 and printed settings for that invocation and `show-config nonsense`;
+with malformed config, the same invalid show command instead returned 1.
+`config path surprise` and `config --help garbage` also falsely returned 0.
+
+A Staff Go engineer added a dispatch guard and real CLI regression tests.
+`config path`, `config show`, config help variants and `show-config` now reject
+all trailing tokens with exit 2, empty stdout and usage on stderr, before config
+access. Existing init/alias grammar still accepts only a single optional
+`--force`; rejected init arguments never write. Exact config/path/help recovery,
+merged show output, missing-file defaults, malformed-file show exit 1 and init
+overwrite protection remain unchanged. Nested action help remains unsupported.
+The patch does not change log discovery, search, follow, watch or global parsing.
+
+Independent QA reviewed the patch and passed 511 isolated real CLI cases with
+valid, missing, malformed, directory and FIFO config fixtures. Checks included
+unknown actions/flags, delimiter and empty tokens, repeated force, both aliases,
+FIFO rejection within two seconds, recovery/help, show parity, and unchanged
+config bytes, identity, mode, size and mtime. Both init forms preserved overwrite
+refusal and identical forced starter output. A Go overlay reverting main.go,
+propagated through GOFLAGS to the test's child build, failed the new
+`config path --bogus` regression as expected (baseline exit 0 with path output).
+
+Final coordinator uncached targeted race tests passed in 4.213s and the full
+`go test -race -count=1 ./...` suite in 53.589s on macOS arm64 / Go 1.22.2.
+Vet, unique-path build, Go formatting and `git diff --check` passed. README and
+the landing page document the accepted config grammar, aliases and error
+channels/status without claiming nested help. Static checks passed HTML IDs,
+fragment targets, current project links, the example and Homebrew notice.
+Desktop 1280x900 and mobile 390x844 were visually checked in light and dark;
+no document horizontal overflow was found. The owned browser tab/server closed.
+
+Evidence: `/private/tmp/logc-20261221-evidence.TH3PPG` and independent QA
+`/private/tmp/logc-qa-dec21.oBb3ER`. Public `https://logc.com/` still fails normal
+TLS hostname verification (curl exit 60); no infrastructure changes were made.
+Local validation is separate from remote CI and confirmed live deployment.
+Publication results follow after the normal push.
+
+Next priorities: define bare-group `--all` semantics separately, then scope
+archive-only watch bootstrap with bounded lifecycle regressions. Homebrew and
+tagged binaries remain planned, and the owner's UI design-system work remains
+unpublished rather than included in this narrowly scoped config fix.

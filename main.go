@@ -602,6 +602,13 @@ func configCommand(args []string) int {
 		fmt.Println(configPath())
 		return 0
 	}
+	if len(args) > 1 {
+		switch args[0] {
+		case "-h", "--help", "help", "path", "show":
+			fmt.Fprintln(os.Stderr, "logc: usage: logc config {init [--force]|path|show}")
+			return 2
+		}
+	}
 	switch args[0] {
 	case "-h", "--help", "help":
 		fmt.Fprintln(os.Stderr, "logc: usage: logc config {init [--force]|path|show}")
