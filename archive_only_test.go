@@ -58,7 +58,7 @@ func TestArchiveOnlyCLI(t *testing.T) {
 		} {
 			t.Run(target+"/"+test.name, func(t *testing.T) {
 				if target == "service" && test.name == "all without query" {
-					t.Skip("named-group ambiguity is existing behavior outside this fix")
+					test.code, test.diagnostic = 2, "--all requires a search expression"
 				}
 				code, output, diagnostics := runArchiveOnlyCLI(t, binary, config, append([]string{target}, test.flags...)...)
 				if code != test.code || !strings.Contains(diagnostics, test.diagnostic) {
@@ -126,9 +126,13 @@ func TestArchiveOnlyCLI(t *testing.T) {
 		})
 	}
 	for _, args := range [][]string{{"service", "-f"}, {"service", "--all", "-f"}} {
-		code, _, diagnostics := runArchiveOnlyCLI(t, binary, config, args...)
-		if code != 0 || !strings.Contains(diagnostics, "no active log files to follow") {
-			t.Fatalf("bare group args=%v code=%d stderr=%q", args, code, diagnostics)
+		wantCode, wantDiagnostic := 0, "no active log files to follow"
+		if len(args) == 3 {
+			wantCode, wantDiagnostic = 2, "--all requires a search expression"
+		}
+		code, output, diagnostics := runArchiveOnlyCLI(t, binary, config, args...)
+		if code != wantCode || output != "" || !strings.Contains(diagnostics, wantDiagnostic) {
+			t.Fatalf("bare group args=%v code=%d stdout=%q stderr=%q", args, code, output, diagnostics)
 		}
 	}
 	for _, target := range []string{filepath.Join(directory, paths[0]), filepath.Join(directory, "*.gz"), filepath.Join(directory, "*.log.*"), filepath.Join(directory, "*.log-*")} {

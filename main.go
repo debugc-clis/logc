@@ -297,15 +297,20 @@ func realMain() int {
 		out.errorf("--all and --since cannot be used together")
 		return 2
 	}
+	singleGroup := false
+	if opts.Match == "" && len(opts.Positionals) == 1 && !looksLikeSearchExpression(opts.Positionals[0]) {
+		_, singleGroup = cfg.Groups[opts.Positionals[0]]
+	}
+	if opts.All && singleGroup {
+		out.errorf("--all requires a search expression")
+		return 2
+	}
 
 	// First resolve only active logs so ordinary `logc api` never pulls rotated/.gz files.
 	filters := sourceFilter{categories: opts.Categories, modules: opts.Modules}
 	var resolved ResolvedTarget
 	var queryPattern string
-	groupTimeQuery := false
-	if opts.Match == "" && !since.IsZero() && len(opts.Positionals) == 1 && !looksLikeSearchExpression(opts.Positionals[0]) {
-		_, groupTimeQuery = cfg.Groups[opts.Positionals[0]]
-	}
+	groupTimeQuery := singleGroup && !since.IsZero()
 	if groupTimeQuery {
 		resolved, err = resolveTarget(cfg, opts.Positionals[0], !opts.CurrentOnly)
 	} else {

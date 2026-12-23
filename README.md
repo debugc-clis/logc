@@ -359,6 +359,21 @@ Standalone search-looking tokens such as `ERROR`, `WARN` or a regex keep their
 default-search precedence, even if a configured group has the same name.
 Unconfigured bare words retain their normal default-search fallback.
 
+`--all` removes the recent-file cutoff for a **search**, so supply an expression:
+
+```bash
+logc payment ERROR --all
+logc payment -m '.*' --all
+```
+
+The second command selects all eligible lines, still honoring exclusions and
+configured `ignore_line` filters. For a single exact configured group with a
+non-search-looking name, `logc payment --all` (also with `-f`) exits **2** before
+resolving files: `--all requires a search expression`. This is consistent whether
+the group has active files, only archives, or no matching paths; its name is not
+silently used as a regex or searched in the default roots. Ordinary
+`logc payment` follow and the time-only `--since` form are unchanged.
+
 For example, after rotation has temporarily left only archived files:
 
 ```bash
@@ -650,7 +665,7 @@ Use the named group or a file path when you want a narrower scope.
 | `-f`, `--follow` | Continue following after the initial output |
 | `-n N`, `--lines N` | Set initial lines per file |
 | `--since VALUE` | Limit search by duration or timestamp |
-| `--all` | Disable the recent-file search cutoff |
+| `--all` | Disable the recent-file search cutoff; requires a search expression |
 | `-C N`, `--context N` | Show context lines around matches |
 | `--dedup` | Collapse repeated search results |
 | `--category NAME` | Filter by source category |

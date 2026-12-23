@@ -2336,3 +2336,73 @@ This documentation-only follow-up records those confirmed remote outcomes;
 its own CI is separate. The original checkout's tracked UI diff and three
 untracked design-system files remained byte-for-byte unchanged, were not
 published, and the original checkout was not fast-forwarded.
+
+## 2026-12-23 — Keep a configured group's --all from becoming its name regex
+
+The coordinator fetched origin/main (`b2d6eea`), inspected recent commits,
+roadmap, issues, PRs and the last iteration. All four prior Go CI jobs and the
+existing Workers build passed. Homebrew distribution remains the only open
+issue, with no open PRs returned. A lock and detached worktree kept the owner's
+pending tracked and untracked UI work separate from this iteration.
+
+The PM ranked single-group `--all` ambiguity ahead of archive-only watch
+bootstrap. Reproduction showed filesystem-dependent command meaning:
+`logc service --all` with active files already rejected the missing expression,
+but the same archive-only group searched for the string `service`, omitting
+other lines. A missing configured group instead searched the default roots and
+returned 0 with unrelated matching content. Independent QA also reproduced that
+missing-group `-f` continued following until its bounded test killed it.
+
+The selected contract enforces the existing search-expression requirement, not
+a new expression-free history mode. A single exact effective configured group
+whose name is not search-looking, with an empty match and `--all`, must exit 2
+with empty stdout and the search-expression error before source resolution.
+This includes missing, excluded and archive-only sources, current-only mode,
+source filters, JSON and follow. Existing option/time validation and the
+`--all`/`--since` conflict keep precedence. Nonempty explicit match, standalone
+search-looking group names, unknown-word fallback, time-only queries and ordinary
+bare-group follow remain unchanged. Multiple positional and directory/glob
+semantics are deliberately not broadened in this fix.
+
+README and landing examples explain the error and verified alternatives:
+`logc payment ERROR --all` or `logc payment -m '.*' --all` for all eligible
+levels, still honoring exclusions and ignore-line rules. Homebrew remains
+under construction. Static HTML checks passed IDs, fragment targets, project
+links and the new examples. Chrome DevTools could not acquire its busy profile;
+an isolated Playwright CLI session instead verified desktop 1280x900 and mobile
+390x844 in light and dark, with screenshots and no document horizontal overflow.
+Only the owned browser session/server were closed; the user's browser was not
+stopped. Normal HTTPS to `https://logc.com/` still fails hostname verification
+(curl exit 60); no hosting infrastructure was changed.
+
+A Staff Go engineer implemented the small pre-resolution guard, reusing group
+recognition for the existing time-only path. The formerly skipped archive-only
+group case now asserts exit 2; adjacent bare-group follow compatibility remains
+covered. New real CLI tests cover layouts, modifiers, validation precedence,
+explicit match, time queries, default-query priority and multi-source boundaries.
+Baseline tests failed before the fix; no dependencies or follow code changed.
+
+Independent QA accepted the patch after 457 checks, including 335 prompt
+rejections with empty stdout and the exact diagnostic (slowest local rejection
+0.060s). Baseline comparisons covered aliases of flags, built-in mysql, missing
+patterns, root-shaped sources, error precedence, default queries, explicit match,
+time-only queries, directories/globs and multiple positions. Ordinary active
+bare-group follow still exited cleanly on SIGINT. Replacing only main.go via a
+GOFLAGS overlay inherited by child builds made the regression fail on archive
+misclassification, default-root output and unwanted follow timeouts.
+
+Final coordinator uncached targeted race tests passed in 3.201s and the full
+`go test -race -count=1 ./...` suite in 51.489s on macOS arm64 / Go 1.22.2.
+Vet, unique-path build, Go formatting and `git diff --check` passed. Isolated
+CLI smoke checks confirmed archive-only `--all -f` and missing-group JSON reject
+without stdout, while explicit `-m '.*' --all` prints both INFO and ERROR history.
+Existing follow/rotation/discovery tests ran in the full suite; lifecycle code
+was not changed. These local passes are separate from Linux CI and deployment.
+
+Evidence: `/private/tmp/logc-20261223-evidence.1J5F1w` and independent QA
+`/private/tmp/logc-independent-qa.gUOguJ`. Publication results follow the push.
+Next priority: archive-only watch bootstrap with an explicit replay/discovery
+contract. Multi-position archive-only no-expression ambiguity remains separate:
+the existing `service /path/logs --all` can return 0 with `0 matching lines`;
+this patch intentionally addresses a single exact group only. Homebrew/tagged
+binaries and the owner's pending UI design system remain unshipped work.

@@ -650,7 +650,14 @@ $ tail -f app.log | grep ERROR</pre>
 <span class="prompt">$</span> logc payment --since 30m
 <span class="dim">Includes INFO and ERROR even when their text lacks the group name.
 Works with matching archives too; --current keeps active files only.
-Search-looking names (ERROR, WARN, regex) keep default-search priority.</span></pre>
+Search-looking names (ERROR, WARN, regex) keep default-search priority.</span>
+
+<span class="dim">Search all ages: provide an expression.</span>
+<span class="prompt">$</span> logc payment ERROR --all
+<span class="prompt">$</span> logc payment -m '.*' --all
+<span class="dim">The second command includes all eligible levels, respecting ignore filters.
+A single configured group without an expression (logc payment --all)
+exits 2 before resolving files, even with -f or when only archives remain.</span></pre>
             </div>
           </article>
 
