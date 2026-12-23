@@ -2406,3 +2406,18 @@ contract. Multi-position archive-only no-expression ambiguity remains separate:
 the existing `service /path/logs --all` can return 0 with `0 matching lines`;
 this patch intentionally addresses a single exact group only. Homebrew/tagged
 binaries and the owner's pending UI design system remain unshipped work.
+
+Implementation `ae4ad7b` was normally pushed to origin/main. Both Ubuntu / Go
+1.22 and stable jobs passed race tests, vet and builds, and the existing
+`Workers Builds: logc` check passed. At the bounded post-push check, both
+macOS Intel jobs were still queued, not failed or verified:
+https://github.com/debugc-clis/logc/actions/runs/51389253982.
+Do not describe this iteration's full cross-platform CI as green until those
+jobs finish. The next scheduled run should check this run before selecting work.
+No runner, workflow or production infrastructure was changed to bypass waiting.
+
+This documentation-only follow-up records the observed publication status;
+its own CI is separate. The original dirty checkout was not fast-forwarded,
+and its tracked UI diff plus three untracked design-system files remained
+byte-for-byte unchanged and were not included in either commit. The successful
+Workers build does not establish healthy HTTPS on the custom domain.
